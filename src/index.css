@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #006A38;
+  --color-primary-dark: #004D26;
+  --color-primary-darker: #00381B;
+  --color-primary-light: #C9EEB4;
+  --color-primary-surface: #F1F9F3;
+
+  --color-secondary: #A62B26;
+  --color-secondary-dark: #85221E;
+  --color-secondary-light: #EFC8C3;
+
+  --color-admin: #1E3A5F;
+  --color-admin-dark: #152A45;
+  --color-admin-light: #DCE8F8;
+
+  --color-bg: #F8F9FA;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F3F4F6;
+  --color-border: #DCDCDC;
+  --color-border-subtle: #E6EBF0;
+
+  --color-text: #1A1A1A;
+  --color-text-muted: #5F6B67;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.75rem;
+
+  --shadow-xs: 0 1px 2px rgba(15, 41, 34, 0.04);
+  --shadow-sm: 0 2px 8px rgba(15, 41, 34, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 41, 34, 0.08);
+  --shadow-lg: 0 16px 40px rgba(15, 41, 34, 0.14);
+}
+
+@theme {
+  --color-primary: #006A38;
+  --color-primary-dark: #004D26;
+  --color-primary-light: #C9EEB4;
+  --color-secondary: #A62B26;
+  --color-secondary-light: #EFC8C3;
+  --color-admin: #1E3A5F;
+  --color-admin-light: #DCE8F8;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.splash-screen {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  overflow: hidden;
+  place-items: center;
+  background: var(--color-surface);
+  isolation: isolate;
+}
+
+.splash-shape {
+  position: absolute;
+  z-index: -1;
+  width: clamp(13rem, 31vw, 25rem);
+  height: clamp(12rem, 30vw, 24rem);
+  background: #65a34e;
+  will-change: transform, border-radius;
+}
+
+.splash-shape-top {
+  top: -6.5rem;
+  left: -5rem;
+  border-radius: 0 0 58% 0 / 0 0 45% 0;
+  animation: splash-drift-top 7s ease-in-out infinite alternate;
+}
+
+.splash-shape-bottom {
+  right: -5.5rem;
+  bottom: -7rem;
+  border-radius: 58% 0 0 0 / 45% 0 0 0;
+  animation: splash-drift-bottom 8s ease-in-out infinite alternate;
+}
+
+.splash-content {
+  display: flex;
+  width: min(100% - 2rem, 28rem);
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 0;
+  text-align: center;
+  animation: splash-arrive 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.splash-mark {
+  display: grid;
+  width: clamp(5rem, 20vw, 6.5rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 1.1rem;
+  background: #65a34e;
+  color: #fff;
+  box-shadow: 0 0.75rem 1.75rem rgb(39 91 31 / 16%);
+}
+
+.splash-calendar {
+  width: 58%;
+  height: 58%;
+}
+
+.splash-title {
+  margin: 1.1rem 0 0;
+  color: #171717;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.splash-title span {
+  color: var(--color-secondary);
+}
+
+.splash-title strong {
+  color: #65a34e;
+}
+
+.splash-description {
+  max-width: 22rem;
+  margin: 0.7rem 0 0;
+  padding-inline: 0.5rem;
+  color: #555;
+  font-size: clamp(0.95rem, 3.8vw, 1.1rem);
+  line-height: 1.4;
+}
+
+.splash-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: clamp(3rem, 13vh, 5rem);
+  color: #3f7630;
+  font-size: 0.875rem;
+}
+
+.splash-dots {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.splash-dots span {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #d5edce;
+  animation: splash-pulse 1.2s ease-in-out infinite;
+}
+
+.splash-dots span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.splash-dots span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.splash-dots span:nth-child(4) {
+  animation-delay: 450ms;
+}
+
+@keyframes splash-drift-top {
+  to {
+    transform: translate(1.2rem, 0.6rem) rotate(-3deg);
+    border-radius: 0 0 45% 0 / 0 0 58% 0;
+  }
+}
+
+@keyframes splash-drift-bottom {
+  to {
+    transform: translate(-1.2rem, -0.8rem) rotate(3deg);
+    border-radius: 45% 0 0 0 / 58% 0 0 0;
+  }
+}
+
+@keyframes splash-arrive {
+  from { opacity: 0; transform: translateY(0.75rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes splash-pulse {
+  0%, 70%, 100% { transform: translateY(0); background: #d5edce; }
+  35% { transform: translateY(-0.25rem); background: #65a34e; }
+}
+
+@media (max-width: 480px) {
+  .splash-shape-top {
+    top: -7rem;
+    left: -7rem;
+  }
+
+  .splash-shape-bottom {
+    right: -7rem;
+    bottom: -7.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

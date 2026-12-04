@@ -1,0 +1,1649 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 6 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+6 0 obj
+<< /Length 6290 >>
+stream
+q
+0.000 0.416 0.220 rg
+0.00 706.89 595.28 135.00 re f
+Q
+q
+0.000 0.302 0.149 rg
+0.00 699.89 595.28 7.00 re f
+Q
+BT
+/F2 9.5 Tf
+0.788 0.933 0.706 rg
+44.00 795.89 Td
+(INSTITUTO FEDERAL DO CEARÁ — CAMPUS CEDRO) Tj
+ET
+BT
+/F2 18 Tf
+1.000 1.000 1.000 rg
+44.00 767.89 Td
+(AUDITORIA TÉCNICA E FUNCIONAL — SGE-IFCE) Tj
+ET
+BT
+/F1 10.5 Tf
+0.886 0.961 0.914 rg
+44.00 745.89 Td
+(Mapeamento passo a passo: Arquitetura, Mobile-First, RBAC e Perfil Administrador) Tj
+ET
+BT
+/F2 8.8 Tf
+0.788 0.933 0.706 rg
+44.00 723.89 Td
+(Data da Auditoria: 03/12/2026   •   Build: tsc + Vite \(0 erros\)   •   Testes E2E: 26/26 Aprovados) Tj
+ET
+q
+0.925 0.992 0.961 rg
+0.000 0.416 0.220 RG
+0.9 w
+44.00 627.89 162.43 52.00 re B
+Q
+BT
+/F2 7.5 Tf
+0.278 0.333 0.412 rg
+54.00 663.89 Td
+(TESTES E2E AO VIVO) Tj
+ET
+BT
+/F2 13 Tf
+0.000 0.302 0.149 rg
+54.00 641.89 Td
+(26 / 26 PASS) Tj
+ET
+q
+0.937 0.965 1.000 rg
+0.118 0.227 0.373 RG
+0.9 w
+216.43 627.89 162.43 52.00 re B
+Q
+BT
+/F2 7.5 Tf
+0.278 0.333 0.412 rg
+226.43 663.89 Td
+(TYPECHECK & BUILD) Tj
+ET
+BT
+/F2 13 Tf
+0.118 0.227 0.373 rg
+226.43 641.89 Td
+(0 ERROS) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.278 0.333 0.412 RG
+0.9 w
+388.85 627.89 162.43 52.00 re B
+Q
+BT
+/F2 7.5 Tf
+0.278 0.333 0.412 rg
+398.85 663.89 Td
+(CONTROLE DE ACESSO) Tj
+ET
+BT
+/F2 13 Tf
+0.059 0.090 0.165 rg
+398.85 641.89 Td
+(3 NÍVEIS RBAC) Tj
+ET
+q
+0.000 0.416 0.220 rg
+44.00 591.89 4.00 18.00 re f
+Q
+BT
+/F2 13 Tf
+0.059 0.090 0.165 rg
+56.00 596.89 Td
+(1. Resumo Executivo e Arquitetura Refatorada \(Etapa 1\)) Tj
+ET
+q
+0.886 0.910 0.941 RG
+0.8 w
+44.00 582.89 m 551.28 582.89 l S
+Q
+BT
+/F1 9.5 Tf
+0.200 0.255 0.333 rg
+44.00 566.89 Td
+(O frontend do SGE-IFCE foi reestruturado por domínio em src/features/{auth, eventos, inscricoes, certificados, perfil,) Tj
+ET
+BT
+/F1 9.5 Tf
+0.200 0.255 0.333 rg
+44.00 553.19 Td
+(admin} e src/shared/{api, config, layout, types, ui, utils}, eliminando duplicações, chamadas HTTP dispersas e o código) Tj
+ET
+BT
+/F1 9.5 Tf
+0.200 0.255 0.333 rg
+44.00 539.49 Td
+(legado. O servidor Express + Vite \(server.ts\) implementa todos os endpoints REST previstos em) Tj
+ET
+BT
+/F1 9.5 Tf
+0.200 0.255 0.333 rg
+44.00 525.79 Td
+(docs/CONTRATO_ADMIN.md com hashing scrypt e JWT HMAC-SHA256.) Tj
+ET
+q
+0.000 0.416 0.220 rg
+46.00 509.09 4.50 4.50 re f
+Q
+BT
+/F2 9.5 Tf
+0.059 0.090 0.165 rg
+57.00 507.09 Td
+(Cliente HTTP Único \(httpClient.ts\):) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 494.09 Td
+(Adiciona JWT Bearer em memória \(tokenStore, sem localStorage\), executa rotação single-flight em HTTP 401 via) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 481.29 Td
+(/api/auth/refresh \(cookie HttpOnly; Secure; SameSite=None; Partitioned\), dispara evento global para 403 e alterna com) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 468.49 Td
+(mockAdapter via VITE_USE_MOCK=true.) Tj
+ET
+q
+0.000 0.416 0.220 rg
+46.00 453.69 4.50 4.50 re f
+Q
+BT
+/F2 9.5 Tf
+0.059 0.090 0.165 rg
+57.00 451.69 Td
+(Formulários e Validação:) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 438.69 Td
+(Todos os formulários críticos \(login, bootstrap admin, cadastros discente/docente, recuperação de senha e) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 425.89 Td
+(criação/edição de eventos\) utilizam react-hook-form com esquemas Zod centralizados.) Tj
+ET
+q
+0.000 0.416 0.220 rg
+46.00 411.09 4.50 4.50 re f
+Q
+BT
+/F2 9.5 Tf
+0.059 0.090 0.165 rg
+57.00 409.09 Td
+(Code Splitting e Resiliência:) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 396.09 Td
+(Todas as páginas são carregadas sob demanda via React.lazy + Suspense em src/App.tsx, protegidas por) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 383.29 Td
+(ErrorBoundary global em src/main.tsx e notificações padronizadas via ToastProvider.) Tj
+ET
+q
+0.000 0.416 0.220 rg
+46.00 368.49 4.50 4.50 re f
+Q
+BT
+/F2 9.5 Tf
+0.059 0.090 0.165 rg
+57.00 366.49 Td
+(Correção de Runtime \(HMR WebSocket\):) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 353.49 Td
+(Desabilitado o transporte WebSocket de HMR \(hmr: false\) em vite.config.ts e server.ts, eliminando o erro de conexão) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 340.69 Td
+(@vite/client no ambiente proxy.) Tj
+ET
+q
+0.000 0.416 0.220 rg
+44.00 311.89 4.00 18.00 re f
+Q
+BT
+/F2 13 Tf
+0.059 0.090 0.165 rg
+56.00 316.89 Td
+(2. Mobile-First, Responsividade e Acessibilidade AA \(Etapa 2\)) Tj
+ET
+q
+0.886 0.910 0.941 RG
+0.8 w
+44.00 302.89 m 551.28 302.89 l S
+Q
+q
+0.000 0.416 0.220 rg
+46.00 288.89 4.50 4.50 re f
+Q
+BT
+/F2 9.5 Tf
+0.059 0.090 0.165 rg
+57.00 286.89 Td
+(Navegação Adaptativa por Perfil:) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 273.89 Td
+(Desktop com Sidebar fixa à esquerda e mobile \(< 1024px\) com gaveta deslizante + barra inferior fixa \(MobileBottomNav\)) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 261.09 Td
+(exibindo os 5 atalhos prioritários do perfil ativo.) Tj
+ET
+q
+0.000 0.416 0.220 rg
+46.00 246.29 4.50 4.50 re f
+Q
+BT
+/F2 9.5 Tf
+0.059 0.090 0.165 rg
+57.00 244.29 Td
+(Alvos de Toque e Tabelas Responsivas:) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 231.29 Td
+(Todos os botões, links de navegação e controles interativos possuem altura mínima de 44px. O componente Table) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 218.49 Td
+(renderiza cards empilhados no mobile e <table> semântica a partir de md \(768px\). TicketCard alterna entre layout) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 205.69 Td
+(vertical no mobile e horizontal no desktop.) Tj
+ET
+q
+0.000 0.416 0.220 rg
+46.00 190.89 4.50 4.50 re f
+Q
+BT
+/F2 9.5 Tf
+0.059 0.090 0.165 rg
+57.00 188.89 Td
+(Acessibilidade e Performance:) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 175.89 Td
+(Uso de regiões semânticas \(<main>, <aside>, <nav>\), atributos aria-invalid, aria-describedby, aria-pressed,) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 163.09 Td
+(role="alert", foco visível em index.css, suporte a prefers-reduced-motion e loading="lazy" em imagens.) Tj
+ET
+q
+0.000 0.416 0.220 rg
+44.00 134.29 4.00 18.00 re f
+Q
+BT
+/F2 13 Tf
+0.059 0.090 0.165 rg
+56.00 139.29 Td
+(3. Auditoria Passo a Passo do Funcionamento \(Fluxos End-to-End\)) Tj
+ET
+q
+0.886 0.910 0.941 RG
+0.8 w
+44.00 125.29 m 551.28 125.29 l S
+Q
+q
+0.796 0.835 0.882 RG 0.6 w 44 38 m 551.28 38 l S
+Q
+BT /F1 8 Tf 0.392 0.455 0.545 rg 44 25 Td (SGE-IFCE Campus Cedro • Documento de Auditoria Técnica) Tj ET
+BT /F2 8 Tf 0.278 0.333 0.412 rg 493.28 25 Td (Página 1 de 3) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 8 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+8 0 obj
+<< /Length 9621 >>
+stream
+q
+0.000 0.416 0.220 rg
+0.00 827.89 595.28 14.00 re f
+Q
+BT
+/F2 8 Tf
+0.392 0.455 0.545 rg
+44.00 809.89 Td
+(SGE-IFCE | Auditoria Técnica e Funcional) Tj
+ET
+q
+0.886 0.910 0.941 RG
+0.6 w
+44.00 803.89 m 551.28 803.89 l S
+Q
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.7 w
+44.00 719.39 507.28 70.50 re B
+Q
+q
+0.000 0.416 0.220 rg
+44.00 719.39 4.00 70.50 re f
+Q
+BT
+/F2 10 Tf
+0.059 0.090 0.165 rg
+56.00 773.89 Td
+(Passo 1 — Entrada e Seleção de Perfil) Tj
+ET
+q
+0.788 0.933 0.706 rg
+477.28 768.89 64.00 14.00 re f
+Q
+BT
+/F2 7.6 Tf
+0.000 0.302 0.149 rg
+487.28 772.89 Td
+(VALIDADO) Tj
+ET
+BT
+/F2 8.2 Tf
+0.118 0.227 0.373 rg
+56.00 759.89 Td
+(Rota\(s\): /, /bem-vindo, /definir-funcao) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 745.39 Td
+(A SplashPage valida sessão existente via cookie de refresh. Sem sessão ativa, o usuário escolhe entrar como Aluno,) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 732.89 Td
+(Professor ou Administrador em RoleSelectionPage, ou cadastrar-se como Discente/Docente.) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.7 w
+44.00 615.89 507.28 95.50 re B
+Q
+q
+0.000 0.416 0.220 rg
+44.00 615.89 4.00 95.50 re f
+Q
+BT
+/F2 10 Tf
+0.059 0.090 0.165 rg
+56.00 695.39 Td
+(Passo 2 — Primeiro Acesso e Login do Administrador) Tj
+ET
+q
+0.788 0.933 0.706 rg
+477.28 690.39 64.00 14.00 re f
+Q
+BT
+/F2 7.6 Tf
+0.000 0.302 0.149 rg
+487.28 694.39 Td
+(VALIDADO) Tj
+ET
+BT
+/F2 8.2 Tf
+0.118 0.227 0.373 rg
+56.00 681.39 Td
+(Rota\(s\): /login/admin + GET /api/auth/admin-bootstrap-status + POST /api/auth/admin-bootstrap) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 666.89 Td
+(Ao acessar /login/admin, o frontend consulta /auth/admin-bootstrap-status. Enquanto nenhuma conta Administrador) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 654.39 Td
+(existir no servidor, o formulário "Configurar Administrador" é exibido para definir nome, e-mail e senha forte \(8+) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 641.89 Td
+(caracteres com letras e números\). Após criado, bloqueia novos bootstraps \(HTTP 409\) e exibe o login padrão. Também) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 629.39 Td
+(há alternância manual para login via conta existente ou ADMIN_PASSCODE.) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.7 w
+44.00 512.39 507.28 95.50 re B
+Q
+q
+0.000 0.416 0.220 rg
+44.00 512.39 4.00 95.50 re f
+Q
+BT
+/F2 10 Tf
+0.059 0.090 0.165 rg
+56.00 591.89 Td
+(Passo 3 — Fluxo do Discente \(Aluno\)) Tj
+ET
+q
+0.788 0.933 0.706 rg
+477.28 586.89 64.00 14.00 re f
+Q
+BT
+/F2 7.6 Tf
+0.000 0.302 0.149 rg
+487.28 590.89 Td
+(VALIDADO) Tj
+ET
+BT
+/F2 8.2 Tf
+0.118 0.227 0.373 rg
+56.00 577.89 Td
+(Rota\(s\): /aluno/inicio, /aluno/eventos, /aluno/inscricoes, /aluno/check-in, /aluno/certificados) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 563.39 Td
+(O aluno visualiza eventos abertos, abre detalhes no painel lateral \(ou modal mobile\) e confirma inscrição recebendo ticket) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 550.89 Td
+(único. Em /aluno/inscricoes pode exibir o TicketModal ou cancelar a vaga com ConfirmModal. Em /aluno/check-in \(que) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 538.39 Td
+(preserva returnTo quando acessado via QR Code sem login\) registra presença em tempo real e baixa o PDF autenticado) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 525.89 Td
+(em /aluno/certificados.) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.7 w
+44.00 422.39 507.28 82.00 re B
+Q
+q
+0.000 0.416 0.220 rg
+44.00 422.39 4.00 82.00 re f
+Q
+BT
+/F2 10 Tf
+0.059 0.090 0.165 rg
+56.00 488.39 Td
+(Passo 4 — Fluxo do Docente \(Professor\)) Tj
+ET
+q
+0.788 0.933 0.706 rg
+477.28 483.39 64.00 14.00 re f
+Q
+BT
+/F2 7.6 Tf
+0.000 0.302 0.149 rg
+487.28 487.39 Td
+(VALIDADO) Tj
+ET
+BT
+/F2 8.2 Tf
+0.118 0.227 0.373 rg
+56.00 474.39 Td
+(Rota\(s\): /professor/inicio, /professor/criar-evento, /professor/editar-evento/:id, /professor/gerenciar,) Tj
+ET
+BT
+/F2 8.2 Tf
+0.118 0.227 0.373 rg
+56.00 462.89 Td
+(/professor/presencas, /professor/qrcode, /professor/certificados) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 448.39 Td
+(O professor cria e edita eventos \(com validação Zod de datas e horários\), gera QR Code com link dinâmico de check-in,) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 435.89 Td
+(confirma presenças em lote na tabela responsiva e emite certificados com código único IFCE-CED-2026-CERT-*.) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.7 w
+44.00 294.89 507.28 119.50 re B
+Q
+q
+0.000 0.416 0.220 rg
+44.00 294.89 4.00 119.50 re f
+Q
+BT
+/F2 10 Tf
+0.059 0.090 0.165 rg
+56.00 398.39 Td
+(Passo 5 — Hierarquia RBAC e Área Administrativa) Tj
+ET
+q
+0.788 0.933 0.706 rg
+477.28 393.39 64.00 14.00 re f
+Q
+BT
+/F2 7.6 Tf
+0.000 0.302 0.149 rg
+487.28 397.39 Td
+(VALIDADO) Tj
+ET
+BT
+/F2 8.2 Tf
+0.118 0.227 0.373 rg
+56.00 384.39 Td
+(Rota\(s\): /admin/inicio, /admin/usuarios, /admin/eventos, /admin/certificados, /admin/auditoria, /403,) Tj
+ET
+BT
+/F2 8.2 Tf
+0.118 0.227 0.373 rg
+56.00 372.89 Td
+(/404) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 358.39 Td
+(Hierarquia centralizada em src/shared/config/roles.ts \(Administrador > Professor > Aluno\) usando can\(\) e RoleRoute.) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 345.89 Td
+(Tentativas de acesso indevido recebem HTTP 403 no servidor e redirecionamento para /403 na UI. O Administrador) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 333.39 Td
+(acessa métricas e gráfico de distribuição, gerencia usuários \(promover/rebaixar, ativar/desativar com proteção HTTP) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 320.89 Td
+(409 contra auto-bloqueio, reenviar confirmação\), modera todos os eventos, revoga/reemite certificados, consulta) Tj
+ET
+BT
+/F1 9 Tf
+0.200 0.255 0.333 rg
+56.00 308.39 Td
+(auditoria e navega em Modo Supervisão pelos portais Docente e Discente.) Tj
+ET
+q
+0.000 0.416 0.220 rg
+44.00 266.89 4.00 18.00 re f
+Q
+BT
+/F2 13 Tf
+0.059 0.090 0.165 rg
+56.00 271.89 Td
+(4. Matriz de Testes Executados ao Vivo \(Servidor Porta 3000\)) Tj
+ET
+q
+0.886 0.910 0.941 RG
+0.8 w
+44.00 257.89 m 551.28 257.89 l S
+Q
+BT
+/F1 9.5 Tf
+0.200 0.255 0.333 rg
+44.00 241.89 Td
+(Todos os 26 testes abaixo foram executados contra o servidor ativo em http://127.0.0.1:3000/api após a última alteração) Tj
+ET
+BT
+/F1 9.5 Tf
+0.200 0.255 0.333 rg
+44.00 228.19 Td
+(de código, cobrindo fluxos positivos, negação de privilégios e proteção contra auto-bloqueio:) Tj
+ET
+q
+0.118 0.227 0.373 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 192.49 507.00 21.00 re B
+Q
+BT
+/F2 8.3 Tf
+1.000 1.000 1.000 rg
+51.00 199.24 Td
+(#) Tj
+ET
+BT
+/F2 8.3 Tf
+1.000 1.000 1.000 rg
+81.00 199.24 Td
+(Cenário Auditado) Tj
+ET
+BT
+/F2 8.3 Tf
+1.000 1.000 1.000 rg
+386.00 199.24 Td
+(Status) Tj
+ET
+BT
+/F2 8.3 Tf
+1.000 1.000 1.000 rg
+441.00 199.24 Td
+(Evidência HTTP / Retorno) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 174.99 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 179.99 Td
+(01) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 179.99 Td
+(Health check da aplicação \(/health\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 179.99 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 179.99 Td
+(HTTP 200 status=ok) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 157.49 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 162.49 Td
+(02) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 162.49 Td
+(Status inicial de setup do Administrador) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 162.49 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 162.49 Td
+(requiresSetup=true) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 139.99 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 144.99 Td
+(03) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 144.99 Td
+(Cadastro de novo Discente \(/auth/register/student\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 144.99 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 144.99 Td
+(HTTP 201 role=Aluno) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 122.49 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 127.49 Td
+(04) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 127.49 Td
+(Cadastro de novo Docente \(/auth/register/teacher\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 127.49 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 127.49 Td
+(HTTP 201 role=Professor) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 104.99 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 109.99 Td
+(05) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 109.99 Td
+(Login Discente \(JWT em memória + Cookie Refresh\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 109.99 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 109.99 Td
+(HTTP 200 + sge_refresh) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 87.49 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 92.49 Td
+(06) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 92.49 Td
+(RBAC: Discente bloqueado ao criar evento) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 92.49 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 92.49 Td
+(HTTP 403 Forbidden) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 69.99 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 74.99 Td
+(07) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 74.99 Td
+(RBAC: Discente bloqueado em /admin/metricas) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 74.99 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 74.99 Td
+(HTTP 403 Forbidden) Tj
+ET
+q
+0.796 0.835 0.882 RG 0.6 w 44 38 m 551.28 38 l S
+Q
+BT /F1 8 Tf 0.392 0.455 0.545 rg 44 25 Td (SGE-IFCE Campus Cedro • Documento de Auditoria Técnica) Tj ET
+BT /F2 8 Tf 0.278 0.333 0.412 rg 493.28 25 Td (Página 2 de 3) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Contents 10 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+10 0 obj
+<< /Length 10023 >>
+stream
+q
+0.000 0.416 0.220 rg
+0.00 827.89 595.28 14.00 re f
+Q
+BT
+/F2 8 Tf
+0.392 0.455 0.545 rg
+44.00 809.89 Td
+(SGE-IFCE | Auditoria Técnica e Funcional) Tj
+ET
+q
+0.886 0.910 0.941 RG
+0.6 w
+44.00 803.89 m 551.28 803.89 l S
+Q
+q
+0.118 0.227 0.373 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 760.89 507.00 21.00 re B
+Q
+BT
+/F2 8.3 Tf
+1.000 1.000 1.000 rg
+51.00 767.64 Td
+(#) Tj
+ET
+BT
+/F2 8.3 Tf
+1.000 1.000 1.000 rg
+81.00 767.64 Td
+(Cenário Auditado) Tj
+ET
+BT
+/F2 8.3 Tf
+1.000 1.000 1.000 rg
+386.00 767.64 Td
+(Status) Tj
+ET
+BT
+/F2 8.3 Tf
+1.000 1.000 1.000 rg
+441.00 767.64 Td
+(Evidência HTTP / Retorno) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 743.39 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 748.39 Td
+(08) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 748.39 Td
+(Rotação de sessão via /auth/refresh \(cookie\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 748.39 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 748.39 Td
+(HTTP 200 novo JWT) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 725.89 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 730.89 Td
+(09) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 730.89 Td
+(Login Docente \(/auth/login\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 730.89 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 730.89 Td
+(HTTP 200 role=Professor) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 708.39 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 713.39 Td
+(10) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 713.39 Td
+(RBAC: Docente bloqueado em /admin/usuarios) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 713.39 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 713.39 Td
+(HTTP 403 Forbidden) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 690.89 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 695.89 Td
+(11) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 695.89 Td
+(Docente cria evento \(/events POST\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 695.89 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 695.89 Td
+(HTTP 201 Evento criado) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 673.39 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 678.39 Td
+(12) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 678.39 Td
+(Docente gera QR Code de check-in) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 678.39 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 678.39 Td
+(HTTP 200 token ativo) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 655.89 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 660.89 Td
+(13) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 660.89 Td
+(Discente confirma inscrição no evento) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 660.89 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 660.89 Td
+(HTTP 201 ticket gerado) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 638.39 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 643.39 Td
+(14) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 643.39 Td
+(Consulta de ticket digital \(/registrations/:id/ticket\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 643.39 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 643.39 Td
+(HTTP 200 comprovante) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 620.89 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 625.89 Td
+(15) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 625.89 Td
+(Check-in por QR Code \(/attendance/check-in\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 625.89 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 625.89 Td
+(HTTP 200 status=presente) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 603.39 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 608.39 Td
+(16) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 608.39 Td
+(Emissão de certificado pelo Docente) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 608.39 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 608.39 Td
+(HTTP 200 código emitido) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 585.89 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 590.89 Td
+(17) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 590.89 Td
+(Validação pública por código \(/certificates/validate\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 590.89 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 590.89 Td
+(HTTP 200 valid=true) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 568.39 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 573.39 Td
+(18) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 573.39 Td
+(Download de certificado em PDF \(/download\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 573.39 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 573.39 Td
+(HTTP 200 application/pdf) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 550.89 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 555.89 Td
+(19) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 555.89 Td
+(Bootstrap inicial do Administrador \(/admin-bootstrap\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 555.89 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 555.89 Td
+(HTTP 201 Admin autenticado) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 533.39 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 538.39 Td
+(20) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 538.39 Td
+(Bloqueio de segundo bootstrap após configuração) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 538.39 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 538.39 Td
+(requiresSetup=false) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 515.89 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 520.89 Td
+(21) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 520.89 Td
+(Proteção: Admin impedido de rebaixar própria conta) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 520.89 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 520.89 Td
+(HTTP 409 Conflict) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 498.39 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 503.39 Td
+(22) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 503.39 Td
+(Proteção: Admin impedido de desativar própria conta) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 503.39 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 503.39 Td
+(HTTP 409 Conflict) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 480.89 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 485.89 Td
+(23) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 485.89 Td
+(Métricas globais \(/admin/metricas\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 485.89 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 485.89 Td
+(HTTP 200 totalUsers=6) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 463.39 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 468.39 Td
+(24) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 468.39 Td
+(Admin revoga certificado \(/certificados/:id/revogar\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 468.39 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 468.39 Td
+(HTTP 200 status=Revogado) Tj
+ET
+q
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 445.89 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 450.89 Td
+(25) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 450.89 Td
+(Certificado revogado rejeitado na validação pública) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 450.89 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 450.89 Td
+(HTTP 404 Inválido) Tj
+ET
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+0.5 w
+44.00 428.39 507.00 17.50 re B
+Q
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+51.00 433.39 Td
+(26) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+81.00 433.39 Td
+(Registro em trilha de auditoria \(/admin/auditoria\)) Tj
+ET
+BT
+/F2 8.1 Tf
+0.000 0.416 0.220 rg
+386.00 433.39 Td
+(PASS) Tj
+ET
+BT
+/F1 8.1 Tf
+0.118 0.161 0.231 rg
+441.00 433.39 Td
+(HTTP 200 logs gravados) Tj
+ET
+q
+0.000 0.416 0.220 rg
+44.00 398.39 4.00 18.00 re f
+Q
+BT
+/F2 13 Tf
+0.059 0.090 0.165 rg
+56.00 403.39 Td
+(5. Arquitetura de Segurança e Observações para Produção) Tj
+ET
+q
+0.886 0.910 0.941 RG
+0.8 w
+44.00 389.39 m 551.28 389.39 l S
+Q
+q
+0.000 0.416 0.220 rg
+46.00 375.39 4.50 4.50 re f
+Q
+BT
+/F2 9.5 Tf
+0.059 0.090 0.165 rg
+57.00 373.39 Td
+(Credenciais e Criptografia:) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 360.39 Td
+(Senhas protegidas com crypto.scryptSync e salt aleatório por usuário \(comparação em tempo constante via) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 347.59 Td
+(timingSafeEqual\). Nenhuma senha padrão ou chave privada existe no código fonte.) Tj
+ET
+q
+0.000 0.416 0.220 rg
+46.00 332.79 4.50 4.50 re f
+Q
+BT
+/F2 9.5 Tf
+0.059 0.090 0.165 rg
+57.00 330.79 Td
+(Tokens de Sessão:) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 317.79 Td
+(Access Token JWT \(HMAC-SHA256, expiração 1h\) mantido apenas em memória JavaScript. Refresh Token rotacionado) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 304.99 Td
+(em cookie HttpOnly; Secure; SameSite=None; Partitioned.) Tj
+ET
+q
+0.000 0.416 0.220 rg
+46.00 290.19 4.50 4.50 re f
+Q
+BT
+/F2 9.5 Tf
+0.059 0.090 0.165 rg
+57.00 288.19 Td
+(Persistência de Dados:) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 275.19 Td
+(O servidor embutido server.ts mantém estado em memória para execução imediata e demonstração \(reiniciar o servidor) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 262.39 Td
+(zera usuários criados em execução\). Para persistência permanente em produção, aponte VITE_API_BASE_URL para a) Tj
+ET
+BT
+/F1 9.2 Tf
+0.200 0.255 0.333 rg
+57.00 249.59 Td
+(API .NET conforme docs/CONTRATO_ADMIN.md.) Tj
+ET
+q
+0.796 0.835 0.882 RG 0.6 w 44 38 m 551.28 38 l S
+Q
+BT /F1 8 Tf 0.392 0.455 0.545 rg 44 25 Td (SGE-IFCE Campus Cedro • Documento de Auditoria Técnica) Tj ET
+BT /F2 8 Tf 0.278 0.333 0.412 rg 493.28 25 Td (Página 3 de 3) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000224 00000 n 
+0000000326 00000 n 
+0000000468 00000 n 
+0000006810 00000 n 
+0000006952 00000 n 
+0000016625 00000 n 
+0000016768 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+26845
+%%EOF

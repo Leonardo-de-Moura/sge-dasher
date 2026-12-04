@@ -1,0 +1,728 @@
+import { formatIsoToDatePtBr, formatIsoToTimePtBr } from '../utils/formatters';
+import type { User, UserRole } from '../types/common';
+
+interface MockUser extends User {
+  password: string;
+}
+
+interface MockEvent {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  modality: 'Presencial' | 'Online' | 'Híbrido';
+  startDate: string;
+  endDate?: string;
+  dayMonth?: string;
+  workload: string;
+  location: string;
+  totalSlots: number;
+  enrolledSlots: number;
+  status: 'Aberto' | 'Esgotado' | 'Encerrado' | 'Cancelado';
+  organizerId?: string;
+  organizerName?: string;
+  organizerEmail?: string;
+  activities: Array<{
+    id: string;
+    title: string;
+    time: string;
+    speaker?: string;
+    location?: string;
+  }>;
+}
+
+interface MockRegistration {
+  id: string;
+  userId: string;
+  eventId: string;
+  eventTitle: string;
+  date: string;
+  status: 'confirmado' | 'pendente' | 'cancelado';
+  ticketCode: string;
+}
+
+interface MockAttendance {
+  id: string;
+  eventId: string;
+  userId: string;
+  name: string;
+  email: string;
+  matricula: string;
+  status: 'presente' | 'ausente' | 'pendente';
+  certificateIssued: boolean;
+}
+
+interface MockCertificate {
+  id: string;
+  userId: string;
+  eventId: string;
+  eventTitle: string;
+  issueDate: string;
+  workload: string;
+  validationCode: string;
+  participantName: string;
+  participantEmail: string;
+  status: 'Valido' | 'Revogado';
+}
+
+interface MockQrCode {
+  eventId: string;
+  eventTitle: string;
+  token: string;
+  generatedAt: string;
+  expiresAt: string;
+  isActive: boolean;
+}
+
+interface MockAuditEntry {
+  id: string;
+  actorName: string;
+  actorEmail: string;
+  action: string;
+  targetType: string;
+  targetLabel: string;
+  createdAt: string;
+}
+
+const mockUsers = new Map<string, MockUser>([
+  [
+    'usr-student-1',
+    {
+      id: 'usr-student-1',
+      name: 'Maria Clara Oliveira',
+      email: 'maria.clara@aluno.ifce.edu.br',
+      password: '',
+      role: 'Aluno',
+      matricula: '202410450012',
+      isActive: true,
+      emailConfirmed: true,
+      createdAt: '2026-08-12T10:00:00.000Z',
+    },
+  ],
+  [
+    'usr-teacher-1',
+    {
+      id: 'usr-teacher-1',
+      name: 'Prof. Dr. Carlos Eduardo Lima',
+      email: 'carlos.lima@ifce.edu.br',
+      password: '',
+      role: 'Professor',
+      siape: '1842910',
+      isActive: true,
+      emailConfirmed: true,
+      createdAt: '2026-07-01T09:00:00.000Z',
+    },
+  ],
+]);
+
+const mockEvents = new Map<string, MockEvent>([
+  [
+    '1',
+    {
+      id: '1',
+      title: 'Semana de Tecnologia e Inovação do IFCE Cedro',
+      description: 'Palestras, oficinas práticas e mostra de projetos de pesquisa e extensão.',
+      category: 'Congresso',
+      modality: 'Presencial',
+      startDate: '2026-10-20T08:00:00.000Z',
+      endDate: '2026-10-22T18:00:00.000Z',
+      dayMonth: '20 OUT',
+      workload: '20 horas',
+      location: 'Auditório Principal - Campus Cedro',
+      totalSlots: 120,
+      enrolledSlots: 84,
+      status: 'Aberto',
+      organizerId: 'usr-teacher-1',
+      organizerName: 'Prof. Dr. Carlos Eduardo Lima',
+      organizerEmail: 'carlos.lima@ifce.edu.br',
+      activities: [
+        {
+          id: 'act-1',
+          title: 'Abertura: Inteligência Artificial na Educação Pública',
+          time: '08:30 - 10:00',
+          speaker: 'Prof. Dr. Carlos Eduardo Lima',
+          location: 'Auditório Principal',
+        },
+      ],
+    },
+  ],
+  [
+    '2',
+    {
+      id: '2',
+      title: 'Minicurso de Automação Industrial e IoT',
+      description: 'Monitoramento de sensores com ESP32 e protocolos MQTT.',
+      category: 'Minicurso',
+      modality: 'Presencial',
+      startDate: '2026-11-05T13:30:00.000Z',
+      endDate: '2026-11-05T17:30:00.000Z',
+      dayMonth: '05 NOV',
+      workload: '4 horas',
+      location: 'Laboratório de Automação - Bloco B',
+      totalSlots: 40,
+      enrolledSlots: 28,
+      status: 'Aberto',
+      organizerId: 'usr-teacher-1',
+      organizerName: 'Prof. Dr. Carlos Eduardo Lima',
+      organizerEmail: 'carlos.lima@ifce.edu.br',
+      activities: [],
+    },
+  ],
+]);
+
+const mockRegistrations = new Map<string, MockRegistration>();
+const mockAttendances = new Map<string, MockAttendance>([
+  [
+    'att-1',
+    {
+      id: 'att-1',
+      eventId: '1',
+      userId: 'usr-student-1',
+      name: 'Maria Clara Oliveira',
+      email: 'maria.clara@aluno.ifce.edu.br',
+      matricula: '202410450012',
+      status: 'presente',
+      certificateIssued: true,
+    },
+  ],
+]);
+const mockCertificates = new Map<string, MockCertificate>([
+  [
+    'cert-1',
+    {
+      id: 'cert-1',
+      userId: 'usr-student-1',
+      eventId: '1',
+      eventTitle: 'Semana de Tecnologia e Inovação do IFCE Cedro',
+      issueDate: '23/10/2026',
+      workload: '20 horas',
+      validationCode: 'IFCE-CED-2026-CERT-8F4A92',
+      participantName: 'Maria Clara Oliveira',
+      participantEmail: 'maria.clara@aluno.ifce.edu.br',
+      status: 'Valido',
+    },
+  ],
+]);
+const mockQrCodes = new Map<string, MockQrCode>();
+const mockAuditLogs: MockAuditEntry[] = [];
+let currentMockUserId: string | null = null;
+
+function getMockCurrentUser(): MockUser | null {
+  return currentMockUserId ? mockUsers.get(currentMockUserId) ?? null : null;
+}
+
+function toPublicUser(user: MockUser): User {
+  const { password: _pw, ...rest } = user;
+  return rest;
+}
+
+function logMockAudit(actor: MockUser, action: string, targetType: string, targetLabel: string): void {
+  mockAuditLogs.unshift({
+    id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    actorName: actor.name,
+    actorEmail: actor.email,
+    action,
+    targetType,
+    targetLabel,
+    createdAt: new Date().toISOString(),
+  });
+}
+
+function mockError(status: number, message: string): never {
+  const err = new Error(message) as Error & { statusCode: number; errors: string[] };
+  err.statusCode = status;
+  err.errors = [message];
+  throw err;
+}
+
+export async function handleMockRequest<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const method = (options.method || 'GET').toUpperCase();
+  const [pathOnly, queryStr] = endpoint.split('?');
+  const query = new URLSearchParams(queryStr || '');
+  const body = options.body && typeof options.body === 'string' ? JSON.parse(options.body) : {};
+
+  await new Promise((r) => setTimeout(r, 120));
+
+  // Auth
+  if (pathOnly === '/auth/admin-bootstrap-status' && method === 'GET') {
+    const hasAdmin = Array.from(mockUsers.values()).some((u) => u.role === 'Administrador');
+    return { requiresSetup: !hasAdmin } as T;
+  }
+
+  if (pathOnly === '/auth/admin-bootstrap' && method === 'POST') {
+    const hasAdmin = Array.from(mockUsers.values()).some((u) => u.role === 'Administrador');
+    if (hasAdmin) mockError(409, 'Administrador já configurado.');
+    const admin: MockUser = {
+      id: `usr-admin-${Date.now()}`,
+      name: String(body.name || 'Administrador').trim(),
+      email: String(body.email || '').trim().toLowerCase(),
+      password: String(body.password || ''),
+      role: 'Administrador',
+      siape: 'ADM-MOCK',
+      isActive: true,
+      emailConfirmed: true,
+      createdAt: new Date().toISOString(),
+    };
+    mockUsers.set(admin.id, admin);
+    currentMockUserId = admin.id;
+    logMockAudit(admin, 'BOOTSTRAP_ADMIN', 'Sistema', admin.email);
+    return { token: `mock-${admin.id}`, expiresAt: new Date(Date.now() + 3600_000).toISOString(), user: toPublicUser(admin) } as T;
+  }
+
+  if (pathOnly === '/auth/login' && method === 'POST') {
+    const email = String(body.email || '').trim().toLowerCase();
+    const password = String(body.password || '');
+    const user = Array.from(mockUsers.values()).find((u) => u.email.toLowerCase() === email);
+    if (!user || !user.password || user.password !== password) {
+      mockError(401, 'E-mail ou senha incorretos.');
+    }
+    if (user.isActive === false) mockError(403, 'Conta desativada pelo administrador.');
+    currentMockUserId = user.id;
+    return { token: `mock-${user.id}`, expiresAt: new Date(Date.now() + 3600_000).toISOString(), user: toPublicUser(user) } as T;
+  }
+
+  if (pathOnly === '/auth/refresh' && method === 'POST') {
+    const user = getMockCurrentUser();
+    if (!user) mockError(401, 'Sessão não encontrada.');
+    return { token: `mock-${user.id}`, expiresAt: new Date(Date.now() + 3600_000).toISOString(), user: toPublicUser(user) } as T;
+  }
+
+  if (pathOnly === '/auth/logout' && method === 'POST') {
+    currentMockUserId = null;
+    return null as T;
+  }
+
+  if ((pathOnly === '/auth/register/student' || pathOnly === '/auth/register/teacher') && method === 'POST') {
+    const email = String(body.email || '').trim().toLowerCase();
+    if (Array.from(mockUsers.values()).some((u) => u.email.toLowerCase() === email)) {
+      mockError(409, 'Já existe uma conta com este e-mail.');
+    }
+    const role: UserRole = pathOnly.endsWith('teacher') ? 'Professor' : 'Aluno';
+    const user: MockUser = {
+      id: `usr-${Date.now()}`,
+      name: String(body.name || '').trim(),
+      email,
+      password: String(body.password || ''),
+      role,
+      matricula: role === 'Aluno' ? String(body.matricula || '') : undefined,
+      siape: role === 'Professor' ? String(body.siape || '') : undefined,
+      isActive: true,
+      emailConfirmed: true,
+      createdAt: new Date().toISOString(),
+    };
+    mockUsers.set(user.id, user);
+    return toPublicUser(user) as T;
+  }
+
+  if (pathOnly === '/auth/profile' && method === 'GET') {
+    const user = getMockCurrentUser();
+    if (!user) mockError(401, 'Não autenticado.');
+    return toPublicUser(user) as T;
+  }
+
+  if (pathOnly === '/auth/forgot-password' || pathOnly === '/auth/reset-password') {
+    return null as T;
+  }
+
+  // Events
+  if (pathOnly === '/events/dashboard/stats' && method === 'GET') {
+    const list = Array.from(mockEvents.values());
+    return {
+      eventsUnderManagement: list.length,
+      activeEventsCount: list.filter((e) => e.status === 'Aberto').length,
+      totalEnrolledCount: list.reduce((acc, e) => acc + e.enrolledSlots, 0),
+      todayNewEnrolledCount: 3,
+      confirmedAttendancePercentage: 88,
+      issuedCertificatesCount: mockCertificates.size,
+      pendingCertificatesCount: 1,
+    } as T;
+  }
+
+  if (pathOnly === '/events' && method === 'GET') {
+    const search = (query.get('search') || '').toLowerCase();
+    const category = (query.get('category') || '').toLowerCase();
+    let list = Array.from(mockEvents.values());
+    if (search) list = list.filter((e) => e.title.toLowerCase().includes(search) || e.description.toLowerCase().includes(search));
+    if (category && category !== 'todos') list = list.filter((e) => e.category.toLowerCase() === category);
+    return list as T;
+  }
+
+  if (pathOnly === '/events' && method === 'POST') {
+    const user = getMockCurrentUser();
+    if (!user || user.role === 'Aluno') mockError(403, 'Sem permissão.');
+    const id = String(mockEvents.size + 1);
+    const created: MockEvent = {
+      id,
+      title: body.title,
+      description: body.description,
+      category: body.category,
+      modality: body.modality,
+      startDate: body.startDate,
+      endDate: body.endDate,
+      dayMonth: body.dayMonth,
+      workload: body.workload,
+      location: body.location,
+      totalSlots: Number(body.totalSlots || 50),
+      enrolledSlots: 0,
+      status: 'Aberto',
+      organizerId: user.id,
+      organizerName: user.name,
+      organizerEmail: user.email,
+      activities: [],
+    };
+    mockEvents.set(id, created);
+    return created as T;
+  }
+
+  const eventQrMatch = pathOnly.match(/^\/events\/([^/]+)\/qrcode$/);
+  if (eventQrMatch) {
+    const eventId = decodeURIComponent(eventQrMatch[1]);
+    const ev = mockEvents.get(eventId);
+    if (!ev) mockError(404, 'Evento não encontrado.');
+    if (method === 'GET') {
+      const qr = mockQrCodes.get(eventId);
+      if (!qr) mockError(404, 'Nenhum QR Code ativo.');
+      return qr as T;
+    }
+    const created: MockQrCode = {
+      eventId,
+      eventTitle: ev.title,
+      token: `mock-qr-${eventId}-${Date.now()}`,
+      generatedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 86400_000).toISOString(),
+      isActive: true,
+    };
+    mockQrCodes.set(eventId, created);
+    return created as T;
+  }
+
+  const eventByIdMatch = pathOnly.match(/^\/events\/([^/]+)$/);
+  if (eventByIdMatch) {
+    const id = decodeURIComponent(eventByIdMatch[1]);
+    const ev = mockEvents.get(id);
+    if (!ev) mockError(404, 'Evento não encontrado.');
+    if (method === 'GET') return ev as T;
+    if (method === 'PUT') {
+      const updated = { ...ev, ...body, id };
+      mockEvents.set(id, updated);
+      return updated as T;
+    }
+    if (method === 'DELETE') {
+      mockEvents.delete(id);
+      return null as T;
+    }
+  }
+
+  // Registrations
+  if (pathOnly === '/registrations' && method === 'POST') {
+    const user = getMockCurrentUser();
+    if (!user) mockError(401, 'Não autenticado.');
+    const ev = mockEvents.get(String(body.eventId));
+    if (!ev) mockError(404, 'Evento não encontrado.');
+    const reg: MockRegistration = {
+      id: `reg-${Date.now()}`,
+      userId: user.id,
+      eventId: ev.id,
+      eventTitle: ev.title,
+      date: formatIsoToDatePtBr(ev.startDate),
+      status: 'confirmado',
+      ticketCode: `IFCE-2026-${String(mockRegistrations.size + 1).padStart(4, '0')}`,
+    };
+    mockRegistrations.set(reg.id, reg);
+    ev.enrolledSlots += 1;
+    return reg as T;
+  }
+
+  if (pathOnly === '/registrations/my' && method === 'GET') {
+    const user = getMockCurrentUser();
+    if (!user) mockError(401, 'Não autenticado.');
+    return Array.from(mockRegistrations.values()).filter((r) => r.userId === user.id) as T;
+  }
+
+  const regTicketMatch = pathOnly.match(/^\/registrations\/([^/]+)\/ticket$/);
+  if (regTicketMatch && method === 'GET') {
+    const user = getMockCurrentUser();
+    const reg = mockRegistrations.get(regTicketMatch[1]);
+    if (!user || !reg) mockError(404, 'Ticket não encontrado.');
+    const ev = mockEvents.get(reg.eventId);
+    return {
+      id: reg.id,
+      organizer: 'IFCE - Campus Cedro',
+      year: '2026',
+      eventTitle: reg.eventTitle,
+      eventDescription: ev?.description,
+      date: reg.date,
+      time: ev ? `${formatIsoToTimePtBr(ev.startDate) || '08:00'}` : '08:00',
+      location: ev?.location || 'Campus Cedro',
+      statusLabel: 'Confirmado',
+      ticketNumber: reg.ticketCode,
+      participantName: user.name,
+      participantMatricula: user.matricula || user.siape || '---',
+    } as T;
+  }
+
+  const regCancelMatch = pathOnly.match(/^\/registrations\/([^/]+)\/cancel$/);
+  if (regCancelMatch && method === 'PATCH') {
+    const reg = mockRegistrations.get(regCancelMatch[1]);
+    if (!reg) mockError(404, 'Inscrição não encontrada.');
+    reg.status = 'cancelado';
+    return reg as T;
+  }
+
+  // Attendance & Certificates
+  const attEventMatch = pathOnly.match(/^\/attendance\/event\/([^/]+)$/);
+  if (attEventMatch && method === 'GET') {
+    return Array.from(mockAttendances.values()).filter((a) => a.eventId === attEventMatch[1]) as T;
+  }
+
+  if (pathOnly === '/attendance/bulk' && method === 'POST') {
+    for (const item of body.attendances || []) {
+      const att = mockAttendances.get(item.id);
+      if (att) att.status = item.status;
+    }
+    return null as T;
+  }
+
+  if (pathOnly === '/attendance/check-in' && method === 'POST') {
+    const qr = Array.from(mockQrCodes.values()).find((q) => q.token === body.token);
+    if (!qr) mockError(404, 'QR Code inválido.');
+    return {
+      eventId: qr.eventId,
+      eventTitle: qr.eventTitle,
+      status: 'presente',
+      checkedInAt: new Date().toISOString(),
+      alreadyRegistered: false,
+    } as T;
+  }
+
+  if (pathOnly === '/certificates/my' && method === 'GET') {
+    const user = getMockCurrentUser();
+    if (!user) mockError(401, 'Não autenticado.');
+    return Array.from(mockCertificates.values()).filter((c) => c.userId === user.id && c.status === 'Valido') as T;
+  }
+
+  const certValMatch = pathOnly.match(/^\/certificates\/validate\/([^/]+)$/);
+  if (certValMatch && method === 'GET') {
+    const code = decodeURIComponent(certValMatch[1]).toUpperCase();
+    const cert = Array.from(mockCertificates.values()).find((c) => c.validationCode.toUpperCase() === code && c.status === 'Valido');
+    if (!cert) mockError(404, 'Código inválido ou revogado.');
+    return {
+      valid: true,
+      validationCode: cert.validationCode,
+      participantName: cert.participantName,
+      eventTitle: cert.eventTitle,
+      workload: cert.workload,
+      issueDate: cert.issueDate,
+      institution: 'IFCE - Campus Cedro',
+    } as T;
+  }
+
+  if (pathOnly === '/certificates/issue' && method === 'POST') {
+    return { totalIssued: 1, issuedCodes: [`IFCE-CED-2026-CERT-${Date.now().toString(36).toUpperCase()}`] } as T;
+  }
+
+  // Admin routes
+  if (pathOnly.startsWith('/admin/')) {
+    const actor = getMockCurrentUser();
+    if (!actor) mockError(401, 'Não autenticado.');
+    if (actor.role !== 'Administrador') mockError(403, 'Acesso restrito a administradores.');
+
+    if (pathOnly === '/admin/metricas' && method === 'GET') {
+      const list = Array.from(mockUsers.values());
+      const evs = Array.from(mockEvents.values());
+      const certs = Array.from(mockCertificates.values());
+      return {
+        totalUsers: list.length,
+        usersByRole: {
+          Aluno: list.filter((u) => u.role === 'Aluno').length,
+          Professor: list.filter((u) => u.role === 'Professor').length,
+          Administrador: list.filter((u) => u.role === 'Administrador').length,
+        },
+        activeUsers: list.filter((u) => u.isActive !== false).length,
+        inactiveUsers: list.filter((u) => u.isActive === false).length,
+        totalEvents: evs.length,
+        activeEvents: evs.filter((e) => e.status === 'Aberto').length,
+        totalRegistrations: Array.from(mockRegistrations.values()).filter((r) => r.status !== 'cancelado').length,
+        issuedCertificates: certs.filter((c) => c.status === 'Valido').length,
+        revokedCertificates: certs.filter((c) => c.status === 'Revogado').length,
+      } as T;
+    }
+
+    if (pathOnly === '/admin/usuarios' && method === 'GET') {
+      const search = (query.get('search') || '').trim().toLowerCase();
+      const roleFilter = (query.get('role') || 'Todos').trim();
+      const statusFilter = (query.get('status') || 'Todos').trim();
+      const page = Math.max(1, Number(query.get('page') || 1));
+      const pageSize = Math.max(1, Math.min(50, Number(query.get('pageSize') || 10)));
+
+      let list = Array.from(mockUsers.values());
+      if (search) {
+        list = list.filter(
+          (u) =>
+            u.name.toLowerCase().includes(search) ||
+            u.email.toLowerCase().includes(search) ||
+            (u.matricula && u.matricula.toLowerCase().includes(search)) ||
+            (u.siape && u.siape.toLowerCase().includes(search))
+        );
+      }
+      if (roleFilter !== 'Todos') list = list.filter((u) => u.role === roleFilter);
+      if (statusFilter === 'Ativo') list = list.filter((u) => u.isActive !== false);
+      if (statusFilter === 'Inativo') list = list.filter((u) => u.isActive === false);
+
+      const total = list.length;
+      const start = (page - 1) * pageSize;
+      const items = list.slice(start, start + pageSize).map((u) => ({
+        ...toPublicUser(u),
+        registrationsCount: Array.from(mockRegistrations.values()).filter(
+          (r) => r.userId === u.id && r.status !== 'cancelado'
+        ).length,
+        certificatesCount: Array.from(mockCertificates.values()).filter(
+          (c) => c.userId === u.id && c.status === 'Valido'
+        ).length,
+      }));
+      return { items, total, page, pageSize } as T;
+    }
+
+    const userByIdMatch = pathOnly.match(/^\/admin\/usuarios\/([^/]+)$/);
+    if (userByIdMatch && method === 'GET') {
+      const target = mockUsers.get(decodeURIComponent(userByIdMatch[1]));
+      if (!target) mockError(404, 'Usuário não encontrado.');
+      return {
+        ...toPublicUser(target),
+        registrationsCount: Array.from(mockRegistrations.values()).filter(
+          (r) => r.userId === target.id && r.status !== 'cancelado'
+        ).length,
+        certificatesCount: Array.from(mockCertificates.values()).filter(
+          (c) => c.userId === target.id && c.status === 'Valido'
+        ).length,
+      } as T;
+    }
+
+    const userRoleMatch = pathOnly.match(/^\/admin\/usuarios\/([^/]+)\/papel$/);
+    if (userRoleMatch && method === 'PATCH') {
+      const target = mockUsers.get(decodeURIComponent(userRoleMatch[1]));
+      if (!target) mockError(404, 'Usuário não encontrado.');
+      const nextRole = body.role as UserRole;
+      if (!['Aluno', 'Professor', 'Administrador'].includes(nextRole)) {
+        mockError(400, 'Papel inválido.');
+      }
+      if (target.id === actor.id && nextRole !== 'Administrador') {
+        mockError(409, 'Você não pode remover o próprio acesso de Administrador.');
+      }
+      const prev = target.role;
+      target.role = nextRole;
+      logMockAudit(actor, 'ALTERAR_PAPEL', 'Usuario', `${target.name} (${prev} -> ${nextRole})`);
+      return toPublicUser(target) as T;
+    }
+
+    const userStatusMatch = pathOnly.match(/^\/admin\/usuarios\/([^/]+)\/status$/);
+    if (userStatusMatch && method === 'PATCH') {
+      const target = mockUsers.get(decodeURIComponent(userStatusMatch[1]));
+      if (!target) mockError(404, 'Usuário não encontrado.');
+      const isActive = Boolean(body.isActive);
+      if (target.id === actor.id && !isActive) {
+        mockError(409, 'Você não pode desativar sua própria conta de Administrador.');
+      }
+      target.isActive = isActive;
+      logMockAudit(actor, isActive ? 'ATIVAR_CONTA' : 'DESATIVAR_CONTA', 'Usuario', target.name);
+      return toPublicUser(target) as T;
+    }
+
+    const userResendMatch = pathOnly.match(/^\/admin\/usuarios\/([^/]+)\/reenviar-confirmacao$/);
+    if (userResendMatch && method === 'POST') {
+      const target = mockUsers.get(decodeURIComponent(userResendMatch[1]));
+      if (!target) mockError(404, 'Usuário não encontrado.');
+      logMockAudit(actor, 'REENVIAR_CONFIRMACAO_EMAIL', 'Usuario', target.email);
+      return { sentTo: target.email, sentAt: new Date().toISOString() } as T;
+    }
+
+    if (pathOnly === '/admin/eventos' && method === 'GET') {
+      const search = (query.get('search') || '').trim().toLowerCase();
+      const statusFilter = (query.get('status') || 'Todos').trim();
+      let list = Array.from(mockEvents.values());
+      if (search) {
+        list = list.filter(
+          (e) =>
+            e.title.toLowerCase().includes(search) ||
+            e.location.toLowerCase().includes(search) ||
+            (e.organizerName && e.organizerName.toLowerCase().includes(search))
+        );
+      }
+      if (statusFilter !== 'Todos') list = list.filter((e) => e.status === statusFilter);
+      return list as T;
+    }
+
+    const adminEventCancelMatch = pathOnly.match(/^\/admin\/eventos\/([^/]+)\/cancelar$/);
+    if (adminEventCancelMatch && method === 'PATCH') {
+      const ev = mockEvents.get(decodeURIComponent(adminEventCancelMatch[1]));
+      if (!ev) mockError(404, 'Evento não encontrado.');
+      ev.status = 'Cancelado';
+      logMockAudit(actor, 'CANCELAR_EVENTO', 'Evento', ev.title);
+      return ev as T;
+    }
+
+    const adminEventByIdMatch = pathOnly.match(/^\/admin\/eventos\/([^/]+)$/);
+    if (adminEventByIdMatch) {
+      const id = decodeURIComponent(adminEventByIdMatch[1]);
+      const ev = mockEvents.get(id);
+      if (!ev) mockError(404, 'Evento não encontrado.');
+      if (method === 'PUT') {
+        const updated = { ...ev, ...body, id };
+        mockEvents.set(id, updated);
+        logMockAudit(actor, 'EDITAR_EVENTO', 'Evento', updated.title);
+        return updated as T;
+      }
+      if (method === 'DELETE') {
+        mockEvents.delete(id);
+        logMockAudit(actor, 'EXCLUIR_EVENTO', 'Evento', ev.title);
+        return null as T;
+      }
+    }
+
+    if (pathOnly === '/admin/certificados' && method === 'GET') {
+      const search = (query.get('search') || '').trim().toLowerCase();
+      const statusFilter = (query.get('status') || 'Todos').trim();
+      let list = Array.from(mockCertificates.values());
+      if (search) {
+        list = list.filter(
+          (c) =>
+            c.validationCode.toLowerCase().includes(search) ||
+            c.participantName.toLowerCase().includes(search) ||
+            c.eventTitle.toLowerCase().includes(search)
+        );
+      }
+      if (statusFilter !== 'Todos') list = list.filter((c) => c.status === statusFilter);
+      return list as T;
+    }
+
+    const adminCertRevokeMatch = pathOnly.match(/^\/admin\/certificados\/([^/]+)\/revogar$/);
+    if (adminCertRevokeMatch && method === 'PATCH') {
+      const cert = mockCertificates.get(decodeURIComponent(adminCertRevokeMatch[1]));
+      if (!cert) mockError(404, 'Certificado não encontrado.');
+      cert.status = 'Revogado';
+      logMockAudit(actor, 'REVOGAR_CERTIFICADO', 'Certificado', `${cert.validationCode} (${cert.participantName})`);
+      return cert as T;
+    }
+
+    const adminCertReissueMatch = pathOnly.match(/^\/admin\/certificados\/([^/]+)\/reemitir$/);
+    if (adminCertReissueMatch && method === 'POST') {
+      const cert = mockCertificates.get(decodeURIComponent(adminCertReissueMatch[1]));
+      if (!cert) mockError(404, 'Certificado não encontrado.');
+      cert.status = 'Valido';
+      cert.validationCode = `IFCE-CED-2026-CERT-${Date.now().toString(36).toUpperCase()}`;
+      cert.issueDate = formatIsoToDatePtBr(new Date().toISOString());
+      logMockAudit(actor, 'REEMITIR_CERTIFICADO', 'Certificado', `${cert.validationCode} (${cert.participantName})`);
+      return cert as T;
+    }
+
+    if (pathOnly === '/admin/auditoria' && method === 'GET') {
+      const limit = Math.max(1, Math.min(100, Number(query.get('limit') || 50)));
+      return mockAuditLogs.slice(0, limit) as T;
+    }
+  }
+
+  mockError(404, `Rota mock não implementada: ${method} ${pathOnly}`);
+}
