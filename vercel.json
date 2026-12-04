@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/health",
+      "destination": "https://sge-backbone-api.onrender.com/health"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "https://sge-backbone-api.onrender.com/api/$1"
     },
