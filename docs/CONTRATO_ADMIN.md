@@ -105,7 +105,7 @@ Este documento descreve o contrato esperado pelo frontend para integração com 
   - **Regra de segurança**: O backend deve impedir que o administrador desative a própria conta (`409 Conflict`).
   - **Resposta (`data`)**: `AdminUserSummary` atualizado.
 
-- **`POST /api/admin/usuarios/{id}/reenviar-confirmacao`**
+- **`POST /api/admin/usuarios/{id}/confirmation-email`**
   - **Payload**: `{}`
   - **Resposta (`data`)**: `{ "sentTo": "email@ifce.edu.br", "sentAt": "ISO-8601" }`.
 

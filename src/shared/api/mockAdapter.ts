@@ -317,6 +317,14 @@ export async function handleMockRequest<T>(
     return toPublicUser(user) as T;
   }
 
+  if (pathOnly === '/auth/confirm-email' && method === 'POST') {
+    return { email: '', role: 'Aluno' } as T;
+  }
+
+  if (pathOnly === '/auth/confirmation-email' && method === 'POST') {
+    return null as T;
+  }
+
   if (pathOnly === '/auth/profile' && method === 'GET') {
     const user = getMockCurrentUser();
     if (!user) mockError(401, 'Não autenticado.');
@@ -631,9 +639,9 @@ export async function handleMockRequest<T>(
       return toPublicUser(target) as T;
     }
 
-    const userResendMatch = pathOnly.match(/^\/admin\/usuarios\/([^/]+)\/reenviar-confirmacao$/);
-    if (userResendMatch && method === 'POST') {
-      const target = mockUsers.get(decodeURIComponent(userResendMatch[1]));
+    const userConfirmationMatch = pathOnly.match(/^\/admin\/usuarios\/([^/]+)\/confirmation-email$/);
+    if (userConfirmationMatch && method === 'POST') {
+      const target = mockUsers.get(decodeURIComponent(userConfirmationMatch[1]));
       if (!target) mockError(404, 'Usuário não encontrado.');
       logMockAudit(actor, 'REENVIAR_CONFIRMACAO_EMAIL', 'Usuario', target.email);
       return { sentTo: target.email, sentAt: new Date().toISOString() } as T;

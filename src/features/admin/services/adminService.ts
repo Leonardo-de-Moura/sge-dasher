@@ -62,9 +62,9 @@ export const adminService = {
     return { ...res, role: normalizeRole(res.role) };
   },
 
-  resendConfirmation: (id: string): Promise<{ sentTo: string; sentAt: string }> =>
+  sendConfirmationEmail: (id: string): Promise<{ sentTo: string; sentAt: string }> =>
     httpRequest<{ sentTo: string; sentAt: string }>(
-      `/admin/usuarios/${encodeURIComponent(id)}/reenviar-confirmacao`,
+      `/admin/usuarios/${encodeURIComponent(id)}/confirmation-email`,
       { method: 'POST' }
     ),
 

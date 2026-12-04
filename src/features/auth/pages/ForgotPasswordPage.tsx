@@ -25,7 +25,9 @@ export const ForgotPasswordPage: React.FC = () => {
     setServerError(null);
     try {
       await authService.forgotPassword(values.email);
-      navigate('/email-enviado', { state: { email: values.email } });
+      navigate('/email-enviado', {
+        state: { email: values.email, purpose: 'password-reset' },
+      });
     } catch (err: unknown) {
       setServerError(
         (err as Error).message || 'Não foi possível processar a solicitação. Tente novamente.'

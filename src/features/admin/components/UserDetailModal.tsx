@@ -15,7 +15,7 @@ interface UserDetailModalProps {
   onClose: () => void;
   onChangeRole: (userId: string, role: UserRole) => Promise<void>;
   onToggleStatus: (userId: string, nextActive: boolean) => Promise<void>;
-  onResendConfirmation: (userId: string) => Promise<void>;
+  onSendConfirmationEmail: (userId: string) => Promise<void>;
 }
 
 const ROLE_OPTIONS: Array<{ value: UserRole; label: string }> = [
@@ -30,7 +30,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   onClose,
   onChangeRole,
   onToggleStatus,
-  onResendConfirmation,
+  onSendConfirmationEmail,
 }) => {
   const [selectedRole, setSelectedRole] = useState<UserRole>('Aluno');
   const [confirmAction, setConfirmAction] = useState<'role' | 'status' | null>(null);
@@ -70,10 +70,10 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     }
   };
 
-  const handleResend = async () => {
+  const handleSendConfirmationEmail = async () => {
     try {
       setIsBusy(true);
-      await onResendConfirmation(user.id);
+      await onSendConfirmationEmail(user.id);
     } finally {
       setIsBusy(false);
     }
@@ -167,7 +167,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               fullWidth
               disabled={isBusy}
               leftIcon={<Mail className="w-4 h-4" />}
-              onClick={handleResend}
+              onClick={handleSendConfirmationEmail}
             >
               Reenviar confirmação
             </Button>

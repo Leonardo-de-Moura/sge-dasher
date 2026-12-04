@@ -2,14 +2,12 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, ArrowLeft, Hash, Info, Lock, Mail, User } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Hash, Info, Lock, Mail, RefreshCw, User } from 'lucide-react';
 import type { z } from 'zod';
-import { getDefaultRouteForRole } from '../../../shared/config/roles';
 import { AuthLayout } from '../../../shared/layout/AuthLayout';
 import { Button } from '../../../shared/ui/Button';
 import { Input } from '../../../shared/ui/Input';
-import { useToast } from '../../../shared/ui/Toast';
-import { useAuth } from '../context/AuthContext';
+import { ApiError } from '../../../shared/api/httpClient';
 import { registerStudentSchema, registerTeacherSchema } from '../schemas/authSchemas';
 import { authService } from '../services/authService';
 
@@ -18,9 +16,9 @@ type TeacherFormValues = z.infer<typeof registerTeacherSchema>;
 
 export const RegisterPage: React.FC<{ roleVariant: 'Aluno' | 'Professor' }> = ({ roleVariant }) => {
   const navigate = useNavigate();
-  const toast = useToast();
-  const { loginWithCredentials } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [pendingConfirmationEmail, setPendingConfirmationEmail] = useState<string | null>(null);
+  const [requestingConfirmation, setRequestingConfirmation] = useState(false);
 
   const isTeacher = roleVariant === 'Professor';
 
@@ -50,37 +48,79 @@ export const RegisterPage: React.FC<{ roleVariant: 'Aluno' | 'Professor' }> = ({
 
   const handleStudentSubmit = async (values: StudentFormValues) => {
     setServerError(null);
+    setPendingConfirmationEmail(null);
     try {
-      await authService.registerStudent({
+      const user = await authService.registerStudent({
         name: values.name,
         email: values.email,
         matricula: values.matricula,
         password: values.password,
         confirmPassword: values.confirmPassword,
       });
-      const user = await loginWithCredentials(values.email, values.password);
-      toast.success('Cadastro discente realizado com sucesso!');
-      navigate(getDefaultRouteForRole(user.role), { replace: true });
+      navigate('/email-enviado', {
+        replace: true,
+        state: {
+          email: user.email,
+          purpose: 'confirmation',
+          alreadyConfirmed: user.emailConfirmed,
+        },
+      });
     } catch (err: unknown) {
       setServerError((err as Error).message || 'Falha ao realizar cadastro.');
+      if (
+        err instanceof ApiError &&
+        err.statusCode === 409 &&
+        /conta cadastrada com este e-mail/i.test(err.message)
+      ) {
+        setPendingConfirmationEmail(values.email);
+      }
     }
   };
 
   const handleTeacherSubmit = async (values: TeacherFormValues) => {
     setServerError(null);
+    setPendingConfirmationEmail(null);
     try {
-      await authService.registerTeacher({
+      const user = await authService.registerTeacher({
         name: values.name,
         email: values.email,
         siape: values.siape,
         password: values.password,
         confirmPassword: values.confirmPassword,
       });
-      const user = await loginWithCredentials(values.email, values.password);
-      toast.success('Cadastro docente realizado com sucesso!');
-      navigate(getDefaultRouteForRole(user.role), { replace: true });
+      navigate('/email-enviado', {
+        replace: true,
+        state: {
+          email: user.email,
+          purpose: 'confirmation',
+          alreadyConfirmed: user.emailConfirmed,
+        },
+      });
     } catch (err: unknown) {
       setServerError((err as Error).message || 'Falha ao realizar cadastro.');
+      if (
+        err instanceof ApiError &&
+        err.statusCode === 409 &&
+        /conta cadastrada com este e-mail/i.test(err.message)
+      ) {
+        setPendingConfirmationEmail(values.email);
+      }
+    }
+  };
+
+  const handleRequestConfirmation = async () => {
+    if (!pendingConfirmationEmail) return;
+    setRequestingConfirmation(true);
+    try {
+      await authService.requestConfirmationEmail(pendingConfirmationEmail);
+      navigate('/email-enviado', {
+        replace: true,
+        state: { email: pendingConfirmationEmail, purpose: 'confirmation' },
+      });
+    } catch (err: unknown) {
+      setServerError((err as Error).message || 'Não foi possível reenviar o e-mail de confirmação.');
+    } finally {
+      setRequestingConfirmation(false);
     }
   };
 
@@ -116,6 +156,22 @@ export const RegisterPage: React.FC<{ roleVariant: 'Aluno' | 'Professor' }> = ({
         >
           <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           <span>{serverError}</span>
+        </div>
+      )}
+
+      {pendingConfirmationEmail && (
+        <div className="mb-4">
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            fullWidth
+            isLoading={requestingConfirmation}
+            leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+            onClick={handleRequestConfirmation}
+          >
+            Reenviar confirmação para {pendingConfirmationEmail}
+          </Button>
         </div>
       )}
 

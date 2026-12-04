@@ -64,6 +64,11 @@ export const LoginPage: React.FC<{ roleVariant: UserRole }> = ({ roleVariant }) 
   const location = useLocation();
   const toast = useToast();
   const { loginWithCredentials, bootstrapAdmin } = useAuth();
+  const navigationState = location.state as
+    | { email?: unknown; emailConfirmed?: unknown }
+    | null;
+  const confirmedEmail = typeof navigationState?.email === 'string' ? navigationState.email : '';
+  const emailWasConfirmed = navigationState?.emailConfirmed === true;
 
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -104,7 +109,11 @@ export const LoginPage: React.FC<{ roleVariant: UserRole }> = ({ roleVariant }) 
 
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: {
+      email:
+        confirmedEmail,
+      password: '',
+    },
   });
 
   const adminSetupForm = useForm<AdminSetupFormValues>({
@@ -167,6 +176,15 @@ export const LoginPage: React.FC<{ roleVariant: UserRole }> = ({ roleVariant }) 
             : config.subtitle}
         </p>
       </div>
+
+      {emailWasConfirmed && (
+        <div
+          role="status"
+          className="mb-4 rounded-2xl border border-green-200 bg-green-50 p-3 text-left text-sm text-green-800"
+        >
+          E-mail confirmado. Entre com sua senha para acessar o sistema.
+        </div>
+      )}
 
       {serverError && (
         <div

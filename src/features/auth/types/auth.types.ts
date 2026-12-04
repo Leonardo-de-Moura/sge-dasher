@@ -12,6 +12,11 @@ export interface AuthSessionResponse {
   user: User;
 }
 
+export interface EmailConfirmationResult {
+  email: string;
+  role: UserRole;
+}
+
 export interface RegisterStudentRequest {
   name: string;
   email: string;

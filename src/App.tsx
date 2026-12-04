@@ -29,6 +29,9 @@ const ForgotPasswordPage = lazy(() =>
 const EmailSentPage = lazy(() =>
   import('./features/auth/pages/EmailSentPage').then((m) => ({ default: m.EmailSentPage }))
 );
+const ConfirmEmailPage = lazy(() =>
+  import('./features/auth/pages/ConfirmEmailPage').then((m) => ({ default: m.ConfirmEmailPage }))
+);
 const ResetPasswordPage = lazy(() =>
   import('./features/auth/pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
 );
@@ -157,6 +160,7 @@ export default function App() {
                 />
                 <Route path="/recuperar-senha" element={<ForgotPasswordPage />} />
                 <Route path="/email-enviado" element={<EmailSentPage />} />
+                <Route path="/confirmar-email" element={<ConfirmEmailPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
 
                 {/* Check-in público (trata returnTo para QR Code) */}

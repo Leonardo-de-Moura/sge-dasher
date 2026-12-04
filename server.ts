@@ -1551,7 +1551,7 @@ async function startServer(): Promise<void> {
     ok(res, sanitizeUser(target), isActive ? 'Conta ativada.' : 'Conta desativada.');
   });
 
-  admin.post('/usuarios/:id/reenviar-confirmacao', (req, res) => {
+  admin.post('/usuarios/:id/confirmation-email', (req, res) => {
     const currentUser = getReqUser(req);
     const target = users.get(req.params.id);
     if (!target) {

@@ -72,12 +72,12 @@ export const AdminUsersPage: React.FC = () => {
     }
   };
 
-  const handleResendConfirmation = async (userId: string) => {
+  const handleSendConfirmationEmail = async (userId: string) => {
     try {
-      const res = await adminService.resendConfirmation(userId);
-      toast.success(`Confirmação reenviada para ${res.sentTo}.`);
+      const res = await adminService.sendConfirmationEmail(userId);
+      toast.success(`Confirmação enviada para ${res.sentTo}.`);
     } catch (err: unknown) {
-      toast.error((err as Error).message || 'Falha ao reenviar confirmação de e-mail.');
+      toast.error((err as Error).message || 'Falha ao enviar confirmação de e-mail.');
     }
   };
 
@@ -243,7 +243,7 @@ export const AdminUsersPage: React.FC = () => {
         onClose={() => setSelectedUser(null)}
         onChangeRole={handleChangeRole}
         onToggleStatus={handleToggleStatus}
-        onResendConfirmation={handleResendConfirmation}
+        onSendConfirmationEmail={handleSendConfirmationEmail}
       />
     </DashboardLayout>
   );

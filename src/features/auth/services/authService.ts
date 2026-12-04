@@ -4,6 +4,7 @@ import type {
   AdminBootstrapRequest,
   AdminBootstrapStatus,
   AuthSessionResponse,
+  EmailConfirmationResult,
   LoginRequest,
   RegisterStudentRequest,
   RegisterTeacherRequest,
@@ -37,6 +38,18 @@ export const authService = {
     httpRequest<User>('/auth/register/teacher', {
       method: 'POST',
       body: JSON.stringify(data),
+    }),
+
+  confirmEmail: (token: string): Promise<EmailConfirmationResult> =>
+    httpRequest<EmailConfirmationResult>('/auth/confirm-email', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    }),
+
+  requestConfirmationEmail: (email: string): Promise<void> =>
+    httpRequest<void>('/auth/confirmation-email', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
     }),
 
   getProfile: (): Promise<User> => httpRequest<User>('/auth/profile'),
