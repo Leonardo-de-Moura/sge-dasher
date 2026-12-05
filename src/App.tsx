@@ -35,6 +35,9 @@ const ConfirmEmailPage = lazy(() =>
 const ResetPasswordPage = lazy(() =>
   import('./features/auth/pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
 );
+const TermsOfUsePage = lazy(() =>
+  import('./features/auth/pages/TermsOfUsePage').then((m) => ({ default: m.TermsOfUsePage }))
+);
 
 // Discente (Aluno)
 const StudentDashboardPage = lazy(() =>
@@ -158,6 +161,7 @@ export default function App() {
                   path="/cadastro/professor"
                   element={<RegisterPage roleVariant="Professor" />}
                 />
+                <Route path="/termos-de-uso" element={<TermsOfUsePage />} />
                 <Route path="/recuperar-senha" element={<ForgotPasswordPage />} />
                 <Route path="/email-enviado" element={<EmailSentPage />} />
                 <Route path="/confirmar-email" element={<ConfirmEmailPage />} />

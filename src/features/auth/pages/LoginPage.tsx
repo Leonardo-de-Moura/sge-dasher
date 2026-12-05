@@ -39,7 +39,7 @@ interface RoleVisualConfig {
 const ROLE_CONFIG: Record<UserRole, RoleVisualConfig> = {
   Aluno: {
     title: 'Acesso Discente',
-    subtitle: 'Acesse sua conta institucional de discente',
+    subtitle: 'Acesse sua conta  de discente',
     registerPath: '/cadastro/aluno',
     icon: <GraduationCap className="w-6 h-6" />,
     accentBg: 'bg-[#C9EEB4]/40 text-[#006A38]',
@@ -275,11 +275,11 @@ export const LoginPage: React.FC<{ roleVariant: UserRole }> = ({ roleVariant }) 
       ) : (
         <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
           <Input
-            label="E-mail institucional"
+            label="E-mail"
             type="email"
             required
             autoComplete="email"
-            placeholder="Digite seu e-mail institucional"
+            placeholder="Digite seu e-mail"
             leftIcon={<Mail className="w-4 h-4" />}
             error={loginForm.formState.errors.email?.message}
             {...loginForm.register('email')}

@@ -186,17 +186,16 @@ export const RegisterPage: React.FC<{ roleVariant: 'Aluno' | 'Professor' }> = ({
             {...teacherForm.register('name')}
           />
           <Input
-            label="E-mail institucional"
+            label="E-mail"
             type="email"
             required
-            placeholder="Digite seu e-mail institucional (@ifce.edu.br)"
+            placeholder="Digite seu e-mail"
             leftIcon={<Mail className="w-4 h-4" />}
             error={errors.email?.message}
             {...teacherForm.register('email')}
           />
           <Input
-            label="Matrícula SIAPE"
-            required
+            label="Matrícula SIAPE (Opcional)"
             placeholder="Digite seu número SIAPE"
             leftIcon={<Hash className="w-4 h-4" />}
             error={errors.siape?.message}
@@ -229,7 +228,16 @@ export const RegisterPage: React.FC<{ roleVariant: 'Aluno' | 'Professor' }> = ({
                 {...teacherForm.register('acceptedTerms')}
               />
               <span>
-                Li e concordo com os Termos de Uso e Política de Privacidade do SGE-IFCE.
+                Li e concordo com os{' '}
+                <a
+                  href="/termos-de-uso"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#006A38] underline underline-offset-2 hover:text-[#004D26]"
+                >
+                  Termos de Uso e Aviso de Privacidade
+                </a>{' '}
+                do SGE-IFCE.
               </span>
             </label>
             {errors.acceptedTerms?.message && (
@@ -260,17 +268,17 @@ export const RegisterPage: React.FC<{ roleVariant: 'Aluno' | 'Professor' }> = ({
             {...studentForm.register('name')}
           />
           <Input
-            label="E-mail institucional"
+            label="E-mail"
             type="email"
             required
-            placeholder="Digite seu e-mail institucional"
+            placeholder="Digite seu e-mail"
             leftIcon={<Mail className="w-4 h-4" />}
             error={errors.email?.message}
             {...studentForm.register('email')}
           />
           <Input
-            label="Matrícula"
-            required
+            label="Matrícula (Opcional)"
+            
             placeholder="Digite sua matrícula"
             leftIcon={<Hash className="w-4 h-4" />}
             error={errors.matricula?.message}
@@ -303,7 +311,16 @@ export const RegisterPage: React.FC<{ roleVariant: 'Aluno' | 'Professor' }> = ({
                 {...studentForm.register('acceptedTerms')}
               />
               <span>
-                Li e concordo com os Termos de Uso e Política de Privacidade do SGE-IFCE.
+                Li e concordo com os{' '}
+                <a
+                  href="/termos-de-uso"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#006A38] underline underline-offset-2 hover:text-[#004D26]"
+                >
+                  Termos de Uso e Aviso de Privacidade
+                </a>{' '}
+                do SGE-IFCE.
               </span>
             </label>
             {errors.acceptedTerms?.message && (

@@ -41,9 +41,7 @@ export const LandingPage: React.FC = () => {
         </div>
 
         <div className="pt-6 border-t border-gray-100">
-          <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-4">
-            Gerencie seus eventos com facilidade
-          </p>
+          
           <div className="grid grid-cols-2 gap-3 text-left">
             <div className="p-2.5 rounded-xl bg-gray-50 flex items-center gap-2 text-gray-700">
               <Calendar className="w-4 h-4 text-[#006A38] flex-shrink-0" aria-hidden="true" />

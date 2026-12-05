@@ -22,7 +22,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
 
     {showSecurityFooter ? (
       <footer className="mt-6 flex items-center justify-center gap-2 text-xs text-gray-500 text-center max-w-md">
-        <ShieldCheck className="w-4 h-4 text-[#006A38] flex-shrink-0" aria-hidden="true" />
+        
         <span>
           Ambiente seguro e autenticado. Sistema de Gestão de Eventos do Instituto Federal do Ceará.
         </span>
