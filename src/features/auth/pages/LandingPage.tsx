@@ -1,14 +1,26 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Award, Calendar, CheckCircle2, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
+import { Award, Calendar, CheckCircle2, LogIn, Moon, ShieldCheck, Sun, UserPlus } from 'lucide-react';
 import { Button } from '../../../shared/ui/Button';
 import { Logo } from '../../../shared/ui/Logo';
+import { useTheme } from '../../../shared/theme/ThemeContext';
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
+  const { resolvedTheme, setPreference } = useTheme();
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] flex flex-col justify-between items-center px-4 py-8 sm:py-12">
+    <div className="relative min-h-screen bg-[#F8F9FA] flex flex-col justify-between items-center px-4 py-8 sm:py-12">
+      <button
+        type="button"
+        onClick={() => setPreference(resolvedTheme === 'dark' ? 'light' : 'dark')}
+        aria-label={resolvedTheme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
+        aria-pressed={resolvedTheme === 'dark'}
+        title={resolvedTheme === 'dark' ? 'Modo claro' : 'Modo escuro'}
+        className="fixed top-4 right-4 z-40 min-w-11 min-h-11 rounded-xl border border-gray-200 bg-white text-gray-700 shadow-sm flex items-center justify-center hover:bg-gray-50 transition-colors cursor-pointer"
+      >
+        {resolvedTheme === 'dark' ? <Sun className="w-5 h-5" aria-hidden="true" /> : <Moon className="w-5 h-5" aria-hidden="true" />}
+      </button>
       <header className="w-full max-w-md flex justify-center">
         <Logo size="md" />
       </header>
