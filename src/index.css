@@ -218,6 +218,84 @@
   35% { transform: translateY(-0.25rem); background: #65a34e; }
 }
 
+/* Dark mode: neutral surfaces and text use theme variables across existing components. */
+html[data-theme='dark'] {
+  --color-bg: #111714;
+  --color-surface: #1A211D;
+  --color-surface-muted: #222B26;
+  --color-border: #344039;
+  --color-border-subtle: #2B352F;
+  --color-text: #EEF3EF;
+  --color-text-muted: #ADB9B1;
+}
+
+html[data-theme='dark'] body,
+html[data-theme='dark'] #root {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+html[data-theme='dark'] .bg-white,
+html[data-theme='dark'] .bg-white\/95,
+html[data-theme='dark'] .bg-white\/20,
+html[data-theme='dark'] .bg-gray-50,
+html[data-theme='dark'] .bg-gray-100,
+html[data-theme='dark'] .bg-emerald-50\/60,
+html[data-theme='dark'] .bg-\[\#F8F9FA\] {
+  background-color: var(--color-surface) !important;
+}
+
+html[data-theme='dark'] .bg-gray-50\/50,
+html[data-theme='dark'] .bg-gray-100,
+html[data-theme='dark'] .bg-slate-50 {
+  background-color: var(--color-surface-muted) !important;
+}
+
+html[data-theme='dark'] .border-gray-100,
+html[data-theme='dark'] .border-gray-200,
+html[data-theme='dark'] .border-\[\#DCDCDC\],
+html[data-theme='dark'] .border-\[\#E6EBF0\] {
+  border-color: var(--color-border) !important;
+}
+
+html[data-theme='dark'] .text-gray-900,
+html[data-theme='dark'] .text-gray-800,
+html[data-theme='dark'] .text-gray-700,
+html[data-theme='dark'] .text-gray-600 {
+  color: #DDE6E0 !important;
+}
+
+html[data-theme='dark'] .text-gray-500,
+html[data-theme='dark'] .text-gray-400 {
+  color: var(--color-text-muted) !important;
+}
+
+html[data-theme='dark'] input,
+html[data-theme='dark'] textarea,
+html[data-theme='dark'] select {
+  color-scheme: dark;
+  background-color: #202823 !important;
+  color: var(--color-text) !important;
+}
+
+html[data-theme='dark'] input::placeholder,
+html[data-theme='dark'] textarea::placeholder {
+  color: #7F8E84 !important;
+}
+
+html[data-theme='dark'] .bg-red-50,
+html[data-theme='dark'] .bg-amber-50,
+html[data-theme='dark'] .bg-blue-50 {
+  background-color: var(--color-surface-muted) !important;
+}
+
+html[data-theme='dark'] .shadow-xs,
+html[data-theme='dark'] .shadow-sm,
+html[data-theme='dark'] .shadow-xl,
+html[data-theme='dark'] .shadow-2xl {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+}
+
 @media (max-width: 480px) {
   .splash-shape-top {
     top: -7rem;

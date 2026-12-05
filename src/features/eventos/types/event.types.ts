@@ -1,9 +1,15 @@
 export interface Activity {
   id: string;
   title: string;
+  description?: string;
+  type?: string;
   time: string;
+  startDate?: string;
+  endDate?: string;
   speaker?: string;
   location?: string;
+  availableSlots?: number;
+  order: number;
 }
 
 export interface EventItem {
@@ -42,6 +48,7 @@ export interface CreateEventRequest {
   location: string;
   totalSlots: number;
   dayMonth?: string;
+  activities?: Activity[];
 }
 
 export type UpdateEventRequest = Partial<CreateEventRequest> & {

@@ -1,7 +1,8 @@
 import React from 'react';
-import { Calendar, CheckCircle2, Clock, MapPin, User, X } from 'lucide-react';
+import { Calendar, CalendarPlus, CheckCircle2, Clock, Download, MapPin, User, X } from 'lucide-react';
 import { Button } from '../../../shared/ui/Button';
 import type { EventItem } from '../types/event.types';
+import { downloadIcs, getGoogleCalendarUrl } from '../utils/calendar';
 
 interface EventDetailPanelProps {
   event: EventItem;
@@ -19,7 +20,10 @@ export const EventDetailPanel: React.FC<EventDetailPanelProps> = ({
   mobileOpen,
   onCloseMobile,
   onRegister,
-}) => (
+}) => {
+  const googleCalendarUrl = getGoogleCalendarUrl(event, window.location.origin);
+
+  return (
   <aside
     aria-label="Detalhes do evento selecionado"
     className={`lg:col-span-5 bg-white rounded-3xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-5 text-left ${
@@ -96,11 +100,29 @@ export const EventDetailPanel: React.FC<EventDetailPanelProps> = ({
                   {act.time}
                 </span>
               </div>
+              {act.type && <p className="text-[10px] font-bold uppercase text-[#006A38]">{act.type}</p>}
+              {act.description && <p className="text-[11px] text-gray-600 leading-relaxed">{act.description}</p>}
+              {(act.startDate || act.endDate) && (
+                <p className="text-[11px] text-gray-500 flex items-center gap-1">
+                  <Calendar className="w-3 h-3 text-gray-400" aria-hidden="true" />
+                  {act.startDate ? new Date(act.startDate).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : ''}
+                  {act.endDate ? ` até ${new Date(act.endDate).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : ''}
+                </p>
+              )}
               {act.speaker && (
                 <p className="text-[11px] text-gray-500 flex items-center gap-1">
                   <User className="w-3 h-3 text-gray-400" aria-hidden="true" />
                   {act.speaker}
                 </p>
+              )}
+              {act.location && (
+                <p className="text-[11px] text-gray-500 flex items-center gap-1">
+                  <MapPin className="w-3 h-3 text-gray-400" aria-hidden="true" />
+                  {act.location}
+                </p>
+              )}
+              {act.availableSlots !== undefined && (
+                <p className="text-[11px] text-gray-500">{act.availableSlots} vagas nesta atividade</p>
               )}
             </div>
           ))
@@ -111,6 +133,40 @@ export const EventDetailPanel: React.FC<EventDetailPanelProps> = ({
         )}
       </div>
     </div>
+
+    {event.status !== 'Cancelado' && (
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" aria-label="Opções de calendário">
+        {googleCalendarUrl && (
+          <a
+            href={googleCalendarUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold text-[#006A38] flex items-center justify-center gap-2 hover:bg-gray-50"
+          >
+            <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+            Google Calendar
+          </a>
+        )}
+        <button
+          type="button"
+          onClick={() => downloadIcs(event, false)}
+          className="min-h-[44px] rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold text-[#006A38] flex items-center justify-center gap-2 hover:bg-gray-50 cursor-pointer"
+        >
+          <Download className="w-4 h-4" aria-hidden="true" />
+          Baixar .ics
+        </button>
+        {event.activities && event.activities.length > 0 && (
+          <button
+            type="button"
+            onClick={() => downloadIcs(event, true)}
+            className="sm:col-span-2 min-h-[44px] rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold text-[#006A38] flex items-center justify-center gap-2 hover:bg-gray-50 cursor-pointer"
+          >
+            <Download className="w-4 h-4" aria-hidden="true" />
+            Baixar programação completa .ics
+          </button>
+        )}
+      </div>
+    )}
 
     <div className="pt-2">
       {isRegistered ? (
@@ -132,4 +188,5 @@ export const EventDetailPanel: React.FC<EventDetailPanelProps> = ({
       )}
     </div>
   </aside>
-);
+  );
+};

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BarChart3, CalendarDays, CheckSquare, TrendingUp, Users } from 'lucide-react';
+import { BarChart3, CalendarDays, CheckSquare, Download, TrendingUp, Users } from 'lucide-react';
 import { DashboardLayout } from '../../../shared/layout/DashboardLayout';
 import { Button } from '../../../shared/ui/Button';
 import { Card } from '../../../shared/ui/Card';
@@ -8,6 +8,8 @@ import { Input } from '../../../shared/ui/Input';
 import { Select } from '../../../shared/ui/Select';
 import { CardSkeleton } from '../../../shared/ui/Skeleton';
 import { useAuth } from '../../auth/context/AuthContext';
+import { useToast } from '../../../shared/ui/Toast';
+import { eventsService } from '../services/eventsService';
 import { usePerformanceDashboard } from '../hooks/useEvents';
 import type { PerformanceDashboardFilter } from '../types/event.types';
 
@@ -21,9 +23,11 @@ const statusOptions = [
 
 export const PerformanceDashboardPage: React.FC = () => {
   const { role } = useAuth();
+  const toast = useToast();
   const isAdmin = role === 'Administrador';
   const { dashboard, filter, setFilter, isLoading, error, reload } = usePerformanceDashboard();
   const [draft, setDraft] = useState<PerformanceDashboardFilter>(filter);
+  const [exportingFormat, setExportingFormat] = useState<'xlsx' | 'csv' | null>(null);
 
   const categoryOptions = useMemo(() => {
     const options = [{ value: 'Todos', label: 'Todas as categorias' }];
@@ -36,6 +40,18 @@ export const PerformanceDashboardPage: React.FC = () => {
   const applyFilters = () => {
     setFilter(draft);
     void reload(draft);
+  };
+
+  const handleExport = async (format: 'xlsx' | 'csv') => {
+    try {
+      setExportingFormat(format);
+      await eventsService.exportPerformanceDashboard(draft, format);
+      toast.success(format === 'xlsx' ? 'Planilha Excel iniciada.' : 'Relatório CSV iniciado.');
+    } catch (err: unknown) {
+      toast.error((err as Error).message || 'Não foi possível gerar o relatório.');
+    } finally {
+      setExportingFormat(null);
+    }
   };
 
   const clearFilters = () => {
@@ -107,8 +123,25 @@ export const PerformanceDashboardPage: React.FC = () => {
               />
             ) : null}
           </div>
-          <div className="mt-3 flex justify-end gap-2">
+          <div className="mt-3 flex flex-wrap justify-end gap-2">
             <Button variant="outline" size="md" onClick={clearFilters}>Limpar filtros</Button>
+            <Button
+              variant="outline"
+              size="md"
+              leftIcon={<Download className="w-4 h-4" />}
+              isLoading={exportingFormat === 'xlsx'}
+              onClick={() => void handleExport('xlsx')}
+            >
+              Exportar Excel
+            </Button>
+            <Button
+              variant="outline"
+              size="md"
+              isLoading={exportingFormat === 'csv'}
+              onClick={() => void handleExport('csv')}
+            >
+              Exportar CSV
+            </Button>
             <Button variant="primary" size="md" onClick={applyFilters}>Aplicar filtros</Button>
           </div>
         </Card>

@@ -25,9 +25,15 @@ interface MockEvent {
   activities: Array<{
     id: string;
     title: string;
+    description?: string;
+    type?: string;
     time: string;
+    startDate?: string;
+    endDate?: string;
     speaker?: string;
     location?: string;
+    availableSlots?: number;
+    order: number;
   }>;
 }
 
@@ -142,6 +148,7 @@ const mockEvents = new Map<string, MockEvent>([
           time: '08:30 - 10:00',
           speaker: 'Prof. Dr. Carlos Eduardo Lima',
           location: 'Auditório Principal',
+          order: 1,
         },
       ],
     },
@@ -481,7 +488,19 @@ export async function handleMockRequest<T>(
       organizerId: user.id,
       organizerName: user.name,
       organizerEmail: user.email,
-      activities: [],
+      activities: (Array.isArray(body.activities) ? body.activities : []).map((activity: any, index: number) => ({
+        id: String(activity.id || `act-${Date.now()}-${index}`),
+        title: String(activity.title || ''),
+        description: activity.description ? String(activity.description) : undefined,
+        type: activity.type ? String(activity.type) : undefined,
+        time: String(activity.time || 'Horário a definir'),
+        startDate: activity.startDate ? String(activity.startDate) : undefined,
+        endDate: activity.endDate ? String(activity.endDate) : undefined,
+        speaker: activity.speaker ? String(activity.speaker) : undefined,
+        location: activity.location ? String(activity.location) : undefined,
+        availableSlots: activity.availableSlots ? Number(activity.availableSlots) : undefined,
+        order: index + 1,
+      })) as MockEvent['activities'],
     };
     mockEvents.set(id, created);
     return created as T;
@@ -516,7 +535,26 @@ export async function handleMockRequest<T>(
     if (!ev) mockError(404, 'Evento não encontrado.');
     if (method === 'GET') return ev as T;
     if (method === 'PUT') {
-      const updated = { ...ev, ...body, id };
+      const updated = {
+        ...ev,
+        ...body,
+        id,
+        activities: Array.isArray(body.activities)
+          ? body.activities.map((activity: any, index: number) => ({
+              id: String(activity.id || `act-${Date.now()}-${index}`),
+              title: String(activity.title || ''),
+              description: activity.description ? String(activity.description) : undefined,
+              type: activity.type ? String(activity.type) : undefined,
+              time: String(activity.time || 'Horário a definir'),
+              startDate: activity.startDate ? String(activity.startDate) : undefined,
+              endDate: activity.endDate ? String(activity.endDate) : undefined,
+              speaker: activity.speaker ? String(activity.speaker) : undefined,
+              location: activity.location ? String(activity.location) : undefined,
+              availableSlots: activity.availableSlots ? Number(activity.availableSlots) : undefined,
+              order: index + 1,
+            }))
+          : ev.activities,
+      };
       mockEvents.set(id, updated);
       return updated as T;
     }

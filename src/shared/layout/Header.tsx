@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, ChevronDown, LogOut, Menu, Shield, UserCircle } from 'lucide-react';
+import { Bell, ChevronDown, LogOut, Menu, MonitorCog, Moon, Shield, Sun, UserCircle } from 'lucide-react';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import {
   getLoginRouteForRole,
@@ -10,6 +10,7 @@ import {
 } from '../config/roles';
 import { Badge } from '../ui/Badge';
 import { getInitials } from '../utils/formatters';
+import { useTheme } from '../theme/ThemeContext';
 
 interface HeaderProps {
   onToggleMobileMenu?: () => void;
@@ -19,6 +20,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, title, subtitle }) => {
   const { user, role, logout } = useAuth();
+  const { preference, resolvedTheme, setPreference } = useTheme();
   const navigate = useNavigate();
 
   const [showDropdown, setShowDropdown] = useState(false);
@@ -154,6 +156,30 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, title, subti
                   </Badge>
                 </div>
                 <p className="text-[11px] text-gray-500 truncate">{user?.email}</p>
+              </div>
+
+              <div className="px-3 py-2 border-b border-gray-100">
+                <p className="px-1 pb-2 text-[10px] font-bold uppercase tracking-wide text-gray-500">Tema da interface</p>
+                <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label="Tema da interface">
+                  {([
+                    ['light', 'Claro', Sun],
+                    ['dark', 'Escuro', Moon],
+                    ['system', 'Sistema', MonitorCog],
+                  ] as const).map(([value, label, Icon]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={preference === value}
+                      onClick={() => setPreference(value)}
+                      className={`min-h-[44px] rounded-xl px-1 py-2 flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-colors cursor-pointer ${preference === value ? 'bg-[#C9EEB4] text-[#004D26]' : 'text-gray-600 hover:bg-gray-50'}`}
+                    >
+                      <Icon className="w-4 h-4" aria-hidden="true" />
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </div>
+                <span className="sr-only">Tema ativo: {resolvedTheme}</span>
               </div>
 
               <div className="py-1">

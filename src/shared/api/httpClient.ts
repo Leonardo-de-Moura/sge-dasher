@@ -146,6 +146,17 @@ export async function httpRequest<T>(
 
 export async function httpDownloadBlob(endpoint: string, filename: string): Promise<void> {
   if (USE_MOCK_API) {
+    if (endpoint.includes('/events/dashboard/export')) {
+      const csv = '\uFEFFTítulo;Categoria;Situação\nEvento demonstrativo;Congresso;Aberto';
+      const blob = new Blob([csv], {
+        type: endpoint.includes('format=csv')
+          ? 'text/csv;charset=utf-8'
+          : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      triggerBlobDownload(blob, filename);
+      return;
+    }
+
     const content = `SGE-IFCE Certificado Digital\nArquivo: ${filename}`;
     const blob = new Blob([content], { type: 'application/pdf' });
     triggerBlobDownload(blob, filename);

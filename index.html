@@ -14,6 +14,16 @@
     content="Sistema de Gestão de Eventos do Instituto Federal do Ceará (IFCE) para alunos e professores." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <script>
+    (function () {
+      var preference = localStorage.getItem('sge-ifce-theme');
+      var theme = preference === 'dark' || preference === 'light'
+        ? preference
+        : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">

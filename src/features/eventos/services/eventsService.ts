@@ -1,4 +1,4 @@
-import { httpRequest } from '../../../shared/api/httpClient';
+import { httpDownloadBlob, httpRequest } from '../../../shared/api/httpClient';
 import {
   formatDayMonthPtBr,
   formatIsoToDatePtBr,
@@ -10,6 +10,20 @@ import type {
   EventItem,
   UpdateEventRequest,
 } from '../types/event.types';
+
+interface RawActivityDto {
+  id: string;
+  title: string;
+  description?: string;
+  type?: string;
+  time: string;
+  startDate?: string;
+  endDate?: string;
+  speaker?: string;
+  location?: string;
+  availableSlots?: number;
+  order: number;
+}
 
 interface RawEventDto {
   id: string | number;
@@ -29,7 +43,7 @@ interface RawEventDto {
   organizerId?: string;
   organizerName?: string;
   organizerEmail?: string;
-  activities?: EventItem['activities'];
+  activities?: RawActivityDto[];
 }
 
 export function mapRawEventToItem(ev: RawEventDto): EventItem {
@@ -55,7 +69,19 @@ export function mapRawEventToItem(ev: RawEventDto): EventItem {
     organizerId: ev.organizerId,
     organizerName: ev.organizerName,
     organizerEmail: ev.organizerEmail,
-    activities: ev.activities || [],
+    activities: (ev.activities || []).map((activity) => ({
+      id: String(activity.id),
+      title: activity.title,
+      description: activity.description,
+      type: activity.type,
+      time: activity.time,
+      startDate: activity.startDate,
+      endDate: activity.endDate,
+      speaker: activity.speaker,
+      location: activity.location,
+      availableSlots: activity.availableSlots,
+      order: activity.order,
+    })),
   };
 }
 
@@ -131,5 +157,30 @@ export const eventsService = {
       ? `/events/dashboard/performance?${query.toString()}`
       : '/events/dashboard/performance';
     return httpRequest<import('../types/event.types').PerformanceDashboard>(path);
+  },
+
+  exportPerformanceDashboard: async (
+    filter: {
+      startDateFrom?: string;
+      startDateTo?: string;
+      category?: string;
+      status?: string;
+      eventId?: string;
+      organizerId?: string;
+    } = {},
+    format: 'xlsx' | 'csv' = 'xlsx'
+  ): Promise<void> => {
+    const query = new URLSearchParams();
+    query.set('format', format);
+    if (filter.startDateFrom) query.set('startDateFrom', filter.startDateFrom);
+    if (filter.startDateTo) query.set('startDateTo', filter.startDateTo);
+    if (filter.category && filter.category !== 'Todos') query.set('category', filter.category);
+    if (filter.status && filter.status !== 'Todos') query.set('status', filter.status);
+    if (filter.eventId) query.set('eventId', filter.eventId);
+    if (filter.organizerId) query.set('organizerId', filter.organizerId);
+
+    const year = filter.startDateFrom?.slice(0, 4) || String(new Date().getFullYear());
+    const filename = `relatorio_desempenho_${year}.${format}`;
+    await httpDownloadBlob(`/events/dashboard/export?${query.toString()}`, filename);
   },
 };
