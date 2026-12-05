@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Award, Calendar, CheckSquare, PlusCircle, QrCode, Users } from 'lucide-react';
+import { Award, BarChart3, Calendar, CheckSquare, PlusCircle, QrCode, Users } from 'lucide-react';
 import { DashboardLayout } from '../../../shared/layout/DashboardLayout';
 import { Button } from '../../../shared/ui/Button';
 import { Card } from '../../../shared/ui/Card';
@@ -71,7 +71,7 @@ export const TeacherDashboardPage: React.FC = () => {
           </Card>
         </section>
 
-        <section aria-label="Ações rápidas do docente" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <section aria-label="Ações rápidas do docente" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <Link
             to="/professor/criar-evento"
             className="min-h-[56px] bg-[#006A38] text-white rounded-2xl p-4 flex items-center gap-3 hover:bg-[#004D26] transition-colors text-left shadow-xs"
@@ -80,6 +80,17 @@ export const TeacherDashboardPage: React.FC = () => {
             <div>
               <p className="text-sm font-bold">Criar evento</p>
               <p className="text-[11px] text-emerald-100">Publicar nova atividade</p>
+            </div>
+          </Link>
+
+          <Link
+            to="/professor/desempenho"
+            className="min-h-[56px] bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-3 hover:border-[#006A38] transition-colors text-left"
+          >
+            <BarChart3 className="w-5 h-5 text-[#006A38] flex-shrink-0" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-bold text-gray-900">Meu desempenho</p>
+              <p className="text-[11px] text-gray-500">Indicadores dos meus eventos</p>
             </div>
           </Link>
 

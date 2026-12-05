@@ -337,7 +337,12 @@ export async function handleMockRequest<T>(
 
   // Events
   if (pathOnly === '/events/dashboard/stats' && method === 'GET') {
-    const list = Array.from(mockEvents.values());
+    const user = getMockCurrentUser();
+    if (!user || user.role === 'Aluno') mockError(403, 'Acesso restrito a professores e administradores.');
+    let list = Array.from(mockEvents.values());
+    if (user.role === 'Professor') {
+      list = list.filter((event) => event.organizerId === user.id);
+    }
     return {
       eventsUnderManagement: list.length,
       activeEventsCount: list.filter((e) => e.status === 'Aberto').length,
@@ -346,6 +351,103 @@ export async function handleMockRequest<T>(
       confirmedAttendancePercentage: 88,
       issuedCertificatesCount: mockCertificates.size,
       pendingCertificatesCount: 1,
+    } as T;
+  }
+
+  if (pathOnly === '/events/managed' && method === 'GET') {
+    const user = getMockCurrentUser();
+    if (!user || user.role === 'Aluno') mockError(403, 'Acesso restrito a professores e administradores.');
+    const list = user.role === 'Administrador'
+      ? Array.from(mockEvents.values())
+      : Array.from(mockEvents.values()).filter((event) => event.organizerId === user.id);
+    return list as T;
+  }
+
+  if (pathOnly === '/events/dashboard/performance' && method === 'GET') {
+    const user = getMockCurrentUser();
+    if (!user || user.role === 'Aluno') mockError(403, 'Acesso restrito a professores e administradores.');
+
+    let events = Array.from(mockEvents.values());
+    if (user.role === 'Professor') {
+      events = events.filter((event) => event.organizerId === user.id);
+    } else {
+      const organizerId = query.get('organizerId');
+      if (organizerId) events = events.filter((event) => event.organizerId === organizerId);
+    }
+
+    const category = query.get('category');
+    if (category && category !== 'Todos') events = events.filter((event) => event.category === category);
+    const status = query.get('status');
+    if (status && status !== 'Todos') events = events.filter((event) => event.status === status);
+    const eventId = query.get('eventId');
+    if (eventId) events = events.filter((event) => event.id === eventId);
+
+    const activeRegistrations = Array.from(mockRegistrations.values()).filter((registration) =>
+      registration.status !== 'cancelado' && events.some((event) => event.id === registration.eventId)
+    );
+    const eventMetrics = events.map((event) => {
+      const registrations = activeRegistrations.filter((registration) => registration.eventId === event.id);
+      const confirmed = registrations.filter((registration) => registration.status === 'confirmado');
+      const attendanceCount = Array.from(mockAttendances.values()).filter((attendance) =>
+        attendance.eventId === event.id && attendance.status === 'presente'
+      ).length;
+      const attendanceRate = confirmed.length ? Math.round(attendanceCount * 1000 / confirmed.length) / 10 : 0;
+      const occupancyRate = event.totalSlots ? Math.round(confirmed.length * 1000 / event.totalSlots) / 10 : 0;
+      return {
+        id: event.id,
+        title: event.title,
+        category: event.category,
+        status: event.status,
+        startDate: event.startDate,
+        location: event.location,
+        totalSlots: event.totalSlots,
+        registrations: registrations.length,
+        confirmedParticipants: confirmed.length,
+        attendanceCount,
+        attendanceRate,
+        occupancyRate,
+      };
+    });
+
+    const confirmedParticipants = eventMetrics.reduce((sum, event) => sum + event.confirmedParticipants, 0);
+    const attendanceCount = eventMetrics.reduce((sum, event) => sum + event.attendanceCount, 0);
+    const totalCapacity = eventMetrics.reduce((sum, event) => sum + event.totalSlots, 0);
+    const trendMap = new Map<string, { period: string; registrations: number; confirmedParticipants: number; attendanceCount: number }>();
+    for (const registration of activeRegistrations) {
+      const month = new Date(registration.date).toISOString().slice(0, 7);
+      const current = trendMap.get(month) ?? { period: month, registrations: 0, confirmedParticipants: 0, attendanceCount: 0 };
+      current.registrations += 1;
+      if (registration.status === 'confirmado') current.confirmedParticipants += 1;
+      trendMap.set(month, current);
+    }
+
+    const categories = Array.from(new Set(eventMetrics.map((event) => event.category))).map((name) => ({
+      name,
+      count: eventMetrics.filter((event) => event.category === name).length,
+    }));
+    const locations = Array.from(new Set(eventMetrics.map((event) => event.location))).map((name) => ({
+      name,
+      count: eventMetrics.filter((event) => event.location === name).length,
+    }));
+
+    return {
+      totalEvents: events.length,
+      upcomingEvents: events.filter((event) => new Date(event.startDate).getTime() > Date.now() && event.status !== 'Cancelado').length,
+      completedEvents: events.filter((event) => event.endDate && new Date(event.endDate).getTime() < Date.now() && event.status !== 'Cancelado').length,
+      totalRegistrations: activeRegistrations.length,
+      confirmedParticipants,
+      attendanceCount,
+      attendanceRate: confirmedParticipants ? Math.round(attendanceCount * 1000 / confirmedParticipants) / 10 : 0,
+      occupancyRate: totalCapacity ? Math.round(confirmedParticipants * 1000 / totalCapacity) / 10 : 0,
+      events: eventMetrics,
+      registrationTrend: Array.from(trendMap.values()).sort((a, b) => a.period.localeCompare(b.period)),
+      categories,
+      locations,
+      professors: user.role === 'Administrador'
+        ? Array.from(new Map(Array.from(mockUsers.values())
+            .filter((item) => item.role === 'Professor')
+            .map((item) => [item.id, { id: item.id, name: item.name }])).values())
+        : [],
     } as T;
   }
 

@@ -57,3 +57,60 @@ export interface DashboardStats {
   issuedCertificatesCount: number;
   pendingCertificatesCount: number;
 }
+
+export interface PerformanceDashboardFilter {
+  startDateFrom?: string;
+  startDateTo?: string;
+  category?: string;
+  status?: string;
+  eventId?: string;
+  organizerId?: string;
+}
+
+export interface EventPerformance {
+  id: string;
+  title: string;
+  category: string;
+  status: EventItem['status'];
+  startDate: string;
+  location: string;
+  totalSlots: number;
+  registrations: number;
+  confirmedParticipants: number;
+  attendanceCount: number;
+  attendanceRate: number;
+  occupancyRate: number;
+}
+
+export interface RegistrationTrend {
+  period: string;
+  registrations: number;
+  confirmedParticipants: number;
+  attendanceCount: number;
+}
+
+export interface PerformanceDimension {
+  name: string;
+  count: number;
+}
+
+export interface ProfessorFilterOption {
+  id: string;
+  name: string;
+}
+
+export interface PerformanceDashboard {
+  totalEvents: number;
+  upcomingEvents: number;
+  completedEvents: number;
+  totalRegistrations: number;
+  confirmedParticipants: number;
+  attendanceCount: number;
+  attendanceRate: number;
+  occupancyRate: number;
+  events: EventPerformance[];
+  registrationTrend: RegistrationTrend[];
+  categories: PerformanceDimension[];
+  locations: PerformanceDimension[];
+  professors: ProfessorFilterOption[];
+}

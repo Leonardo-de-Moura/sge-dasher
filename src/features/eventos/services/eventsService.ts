@@ -105,4 +105,31 @@ export const eventsService = {
 
   getDashboardStats: (): Promise<DashboardStats> =>
     httpRequest<DashboardStats>('/events/dashboard/stats'),
+
+  getManagedEvents: (): Promise<EventItem[]> =>
+    httpRequest<RawEventDto[]>('/events/managed').then((events) =>
+      events.map(mapRawEventToItem)
+    ),
+
+  getPerformanceDashboard: async (filter: {
+    startDateFrom?: string;
+    startDateTo?: string;
+    category?: string;
+    status?: string;
+    eventId?: string;
+    organizerId?: string;
+  } = {}): Promise<import('../types/event.types').PerformanceDashboard> => {
+    const query = new URLSearchParams();
+    if (filter.startDateFrom) query.set('startDateFrom', filter.startDateFrom);
+    if (filter.startDateTo) query.set('startDateTo', filter.startDateTo);
+    if (filter.category && filter.category !== 'Todos') query.set('category', filter.category);
+    if (filter.status && filter.status !== 'Todos') query.set('status', filter.status);
+    if (filter.eventId) query.set('eventId', filter.eventId);
+    if (filter.organizerId) query.set('organizerId', filter.organizerId);
+
+    const path = query.toString()
+      ? `/events/dashboard/performance?${query.toString()}`
+      : '/events/dashboard/performance';
+    return httpRequest<import('../types/event.types').PerformanceDashboard>(path);
+  },
 };

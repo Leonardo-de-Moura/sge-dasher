@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   Award,
+  BarChart3,
   BookOpen,
   Calendar,
   CheckCircle2,
@@ -95,6 +96,17 @@ export const AdminDashboardPage: React.FC = () => {
                 <div>
                   <p className="text-sm font-bold text-gray-900">Moderar eventos</p>
                   <p className="text-[11px] text-gray-500">Todos os docentes do campus</p>
+                </div>
+              </Link>
+
+              <Link
+                to="/admin/desempenho"
+                className="min-h-[56px] bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-3 hover:border-[#1E3A5F] transition-colors text-left"
+              >
+                <BarChart3 className="w-5 h-5 text-[#1E3A5F] flex-shrink-0" aria-hidden="true" />
+                <div>
+                  <p className="text-sm font-bold text-gray-900">Desempenho institucional</p>
+                  <p className="text-[11px] text-gray-500">Indicadores e filtros globais</p>
                 </div>
               </Link>
 

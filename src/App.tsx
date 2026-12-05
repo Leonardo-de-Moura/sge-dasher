@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { ProtectedRoute, RoleRoute } from './features/auth/components/ProtectedRoute';
 import { AuthProvider } from './features/auth/context/AuthContext';
 import { ToastProvider } from './shared/ui/Toast';
+import { VLibrasWidget } from './shared/ui/VLibrasWidget';
 
 // Lazy loading por rota (code splitting)
 const SplashPage = lazy(() =>
@@ -70,6 +71,11 @@ const StudentCertificatesPage = lazy(() =>
 const TeacherDashboardPage = lazy(() =>
   import('./features/eventos/pages/TeacherDashboardPage').then((m) => ({
     default: m.TeacherDashboardPage,
+  }))
+);
+const PerformanceDashboardPage = lazy(() =>
+  import('./features/eventos/pages/PerformanceDashboardPage').then((m) => ({
+    default: m.PerformanceDashboardPage,
   }))
 );
 const CreateEventPage = lazy(() =>
@@ -146,6 +152,7 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
           <div className="min-h-screen bg-[#F8F9FA] text-[#1A1A1A] font-sans antialiased">
+            <VLibrasWidget />
             <Suspense fallback={<RouteFallback />}>
               <Routes>
                 {/* Fluxo público / autenticação */}
@@ -186,6 +193,7 @@ export default function App() {
                 <Route element={<ProtectedRoute loginRoleHint="Professor" />}>
                   <Route element={<RoleRoute minRole="Professor" />}>
                     <Route path="/professor/inicio" element={<TeacherDashboardPage />} />
+                    <Route path="/professor/desempenho" element={<PerformanceDashboardPage />} />
                     <Route path="/professor/criar-evento" element={<CreateEventPage />} />
                     <Route path="/professor/editar-evento/:id" element={<CreateEventPage />} />
                     <Route path="/professor/presencas" element={<AttendancePage />} />
@@ -202,6 +210,7 @@ export default function App() {
                 <Route element={<ProtectedRoute loginRoleHint="Administrador" />}>
                   <Route element={<RoleRoute minRole="Administrador" />}>
                     <Route path="/admin/inicio" element={<AdminDashboardPage />} />
+                    <Route path="/admin/desempenho" element={<PerformanceDashboardPage />} />
                     <Route path="/admin/usuarios" element={<AdminUsersPage />} />
                     <Route path="/admin/eventos" element={<AdminEventsPage />} />
                     <Route path="/admin/certificados" element={<AdminCertificatesPage />} />

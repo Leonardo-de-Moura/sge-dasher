@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { eventsService } from '../services/eventsService';
-import type { DashboardStats, EventItem } from '../types/event.types';
+import type { DashboardStats, EventItem, PerformanceDashboard, PerformanceDashboardFilter } from '../types/event.types';
 
 export function useEvents() {
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -38,7 +38,7 @@ export function useTeacherDashboardData() {
       setIsLoading(true);
       setError(null);
       const [eventsList, statsData] = await Promise.all([
-        eventsService.getEvents(),
+        eventsService.getManagedEvents(),
         eventsService.getDashboardStats().catch(() => null),
       ]);
       setEvents(eventsList);
@@ -55,4 +55,31 @@ export function useTeacherDashboardData() {
   }, [reload]);
 
   return { events, stats, isLoading, error, reload };
+}
+
+export function usePerformanceDashboard(initialFilter: PerformanceDashboardFilter = {}) {
+  const [filter, setFilter] = useState<PerformanceDashboardFilter>(initialFilter);
+  const [dashboard, setDashboard] = useState<PerformanceDashboard | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const reload = useCallback(async (nextFilter: PerformanceDashboardFilter = filter) => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const data = await eventsService.getPerformanceDashboard(nextFilter);
+      setDashboard(data);
+      setFilter(nextFilter);
+    } catch (err: unknown) {
+      setError((err as Error).message || 'Erro ao carregar o desempenho.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [filter]);
+
+  useEffect(() => {
+    void reload(initialFilter);
+  }, []); // A carga inicial acompanha os filtros fornecidos pela rota.
+
+  return { dashboard, filter, setFilter, isLoading, error, reload };
 }
