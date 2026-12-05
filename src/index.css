@@ -241,7 +241,9 @@ html[data-theme='dark'] .bg-white\/20,
 html[data-theme='dark'] .bg-gray-50,
 html[data-theme='dark'] .bg-gray-100,
 html[data-theme='dark'] .bg-emerald-50\/60,
-html[data-theme='dark'] .bg-\[\#F8F9FA\] {
+html[data-theme='dark'] .bg-emerald-50,
+html[data-theme='dark'] .bg-\[\#F8F9FA\],
+html[data-theme='dark'] .bg-\[\#EDF1ED\] {
   background-color: var(--color-surface) !important;
 }
 
@@ -261,7 +263,9 @@ html[data-theme='dark'] .border-\[\#E6EBF0\] {
 html[data-theme='dark'] .text-gray-900,
 html[data-theme='dark'] .text-gray-800,
 html[data-theme='dark'] .text-gray-700,
-html[data-theme='dark'] .text-gray-600 {
+html[data-theme='dark'] .text-gray-600,
+html[data-theme='dark'] .text-\[\#17231C\],
+html[data-theme='dark'] .text-\[\#1A1A1A\] {
   color: #DDE6E0 !important;
 }
 
@@ -278,6 +282,30 @@ html[data-theme='dark'] select {
   color: var(--color-text) !important;
 }
 
+html[data-theme='dark'] .text-\[\#004D26\],
+html[data-theme='dark'] .text-\[\#006A38\] {
+  color: #91D68B !important;
+}
+
+html[data-theme='dark'] .text-\[\#A62B26\] {
+  color: #F0A7A1 !important;
+}
+
+html[data-theme='dark'] .text-\[\#1E3A5F\] {
+  color: #AFC9EA !important;
+}
+
+html[data-theme='dark'] .bg-\[\#C9EEB4\]\/40,
+html[data-theme='dark'] .bg-\[\#C9EEB4\],
+html[data-theme='dark'] .bg-\[\#C9EEB4\]\/50,
+html[data-theme='dark'] .bg-\[\#C9EEB4\]\/60 {
+  background-color: #26382C !important;
+}
+
+html[data-theme='dark'] .bg-emerald-50\/60 {
+  background-color: #26382C !important;
+}
+
 html[data-theme='dark'] input::placeholder,
 html[data-theme='dark'] textarea::placeholder {
   color: #7F8E84 !important;
@@ -287,6 +315,17 @@ html[data-theme='dark'] .bg-red-50,
 html[data-theme='dark'] .bg-amber-50,
 html[data-theme='dark'] .bg-blue-50 {
   background-color: var(--color-surface-muted) !important;
+}
+
+html[data-theme='dark'] .splash-screen,
+html[data-theme='dark'] .splash-title {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+html[data-theme='dark'] .splash-description,
+html[data-theme='dark'] .splash-progress {
+  color: var(--color-text-muted);
 }
 
 html[data-theme='dark'] .shadow-xs,

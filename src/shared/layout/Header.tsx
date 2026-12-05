@@ -85,6 +85,21 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobileMenu, title, subti
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+        <button
+          type="button"
+          onClick={() => setPreference(resolvedTheme === 'dark' ? 'light' : 'dark')}
+          aria-label={resolvedTheme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
+          aria-pressed={resolvedTheme === 'dark'}
+          title={resolvedTheme === 'dark' ? 'Modo claro' : 'Modo escuro'}
+          className="min-w-[44px] min-h-[44px] rounded-xl text-gray-600 hover:bg-gray-100 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          {resolvedTheme === 'dark' ? (
+            <Sun className="w-5 h-5" aria-hidden="true" />
+          ) : (
+            <Moon className="w-5 h-5" aria-hidden="true" />
+          )}
+        </button>
+
         <div ref={notificationRef} className="relative">
           <button
             type="button"
