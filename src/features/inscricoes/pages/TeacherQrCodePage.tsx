@@ -65,11 +65,11 @@ export const TeacherQrCodePage: React.FC = () => {
     }
   };
 
-  const handleCopyLink = async () => {
-    if (!checkInUrl) return;
+  const handleCopyToken = async () => {
+    if (!qrData?.token) return;
     try {
-      await navigator.clipboard.writeText(checkInUrl);
-      toast.success('Link de check-in copiado para a área de transferência.');
+      await navigator.clipboard.writeText(qrData.token);
+      toast.success('Token de check-in copiado para a área de transferência.');
     } catch {
       toast.error('Não foi possível copiar o link automaticamente.');
     }
@@ -120,13 +120,13 @@ export const TeacherQrCodePage: React.FC = () => {
             </div>
 
             <div className="bg-gray-50 rounded-2xl border border-gray-200 p-3 text-left space-y-1">
-              <p className="text-[11px] font-bold uppercase text-gray-500">Link direto de check-in</p>
-              <p className="text-xs font-mono text-gray-800 break-all">{checkInUrl}</p>
+              <p className="text-[11px] font-bold uppercase text-gray-500">Token de check-in</p>
+              <p className="text-xs font-mono text-gray-800 break-all">{qrData.token}</p>
             </div>
 
             <div className="flex flex-col sm:flex-row justify-center gap-3">
-              <Button variant="outline" leftIcon={<Copy className="w-4 h-4" />} onClick={handleCopyLink}>
-                Copiar link
+              <Button variant="outline" leftIcon={<Copy className="w-4 h-4" />} onClick={handleCopyToken}>
+                Copiar token
               </Button>
               <Button
                 variant="primary"
