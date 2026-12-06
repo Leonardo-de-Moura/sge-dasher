@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Ban, Edit3, PlusCircle, Search, Trash2 } from 'lucide-react';
+import { Ban, Edit3, PlusCircle, Search, Trash2, Users } from 'lucide-react';
 import { DashboardLayout } from '../../../shared/layout/DashboardLayout';
 import { Badge } from '../../../shared/ui/Badge';
 import { Button } from '../../../shared/ui/Button';
@@ -92,6 +92,15 @@ export const AdminEventsPage: React.FC = () => {
       align: 'right',
       render: (ev) => (
         <div className="flex items-center justify-end gap-1.5 flex-wrap">
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={`Inscritos de ${ev.title}`}
+            onClick={() => navigate(`/admin/eventos/inscritos?eventId=${encodeURIComponent(ev.id)}`)}
+            leftIcon={<Users className="w-4 h-4" />}
+          >
+            Inscritos ({ev.enrolledSlots})
+          </Button>
           <Button
             variant="outline"
             size="sm"

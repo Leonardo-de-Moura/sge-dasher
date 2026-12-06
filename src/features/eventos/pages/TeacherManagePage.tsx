@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckSquare, Edit3, PlusCircle, QrCode, Search, Trash2 } from 'lucide-react';
+import { CheckSquare, Edit3, PlusCircle, QrCode, Search, Trash2, Users } from 'lucide-react';
 import { can } from '../../../shared/config/roles';
 import { DashboardLayout } from '../../../shared/layout/DashboardLayout';
 import { Badge } from '../../../shared/ui/Badge';
@@ -12,7 +12,7 @@ import { TableSkeleton } from '../../../shared/ui/Skeleton';
 import { Table, type TableColumn } from '../../../shared/ui/Table';
 import { useToast } from '../../../shared/ui/Toast';
 import { useAuth } from '../../auth/context/AuthContext';
-import { useEvents } from '../hooks/useEvents';
+import { useManagedEvents } from '../hooks/useEvents';
 import { eventsService } from '../services/eventsService';
 import type { EventItem } from '../types/event.types';
 
@@ -20,7 +20,7 @@ export const TeacherManagePage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
-  const { events, setEvents, isLoading, error, reload } = useEvents();
+  const { events, setEvents, isLoading, error, reload } = useManagedEvents();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [eventToDelete, setEventToDelete] = useState<EventItem | null>(null);
@@ -97,6 +97,15 @@ export const TeacherManagePage: React.FC = () => {
       align: 'right',
       render: (ev) => (
         <div className="flex items-center justify-end gap-1.5 flex-wrap">
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={`Inscritos de ${ev.title}`}
+            onClick={() => navigate(`/professor/presencas?eventId=${encodeURIComponent(ev.id)}`)}
+            leftIcon={<Users className="w-4 h-4" />}
+          >
+            Inscritos ({ev.enrolledSlots})
+          </Button>
           <Button
             variant="ghost"
             size="sm"

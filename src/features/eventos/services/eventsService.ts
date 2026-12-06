@@ -181,6 +181,13 @@ export const eventsService = {
 
     const year = filter.startDateFrom?.slice(0, 4) || String(new Date().getFullYear());
     const filename = `relatorio_desempenho_${year}.${format}`;
-    await httpDownloadBlob(`/events/dashboard/export?${query.toString()}`, filename);
+    const expectedContentType = format === 'csv'
+      ? 'text/csv'
+      : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    await httpDownloadBlob(
+      `/events/dashboard/export?${query.toString()}`,
+      filename,
+      [expectedContentType]
+    );
   },
 };

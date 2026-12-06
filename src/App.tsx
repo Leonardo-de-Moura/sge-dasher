@@ -211,6 +211,7 @@ export default function App() {
                   <Route element={<RoleRoute minRole="Administrador" />}>
                     <Route path="/admin/inicio" element={<AdminDashboardPage />} />
                     <Route path="/admin/desempenho" element={<PerformanceDashboardPage />} />
+                    <Route path="/admin/eventos/inscritos" element={<AttendancePage />} />
                     <Route path="/admin/usuarios" element={<AdminUsersPage />} />
                     <Route path="/admin/eventos" element={<AdminEventsPage />} />
                     <Route path="/admin/certificados" element={<AdminCertificatesPage />} />

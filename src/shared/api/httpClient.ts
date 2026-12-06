@@ -144,7 +144,11 @@ export async function httpRequest<T>(
   return data.data;
 }
 
-export async function httpDownloadBlob(endpoint: string, filename: string): Promise<void> {
+export async function httpDownloadBlob(
+  endpoint: string,
+  filename: string,
+  expectedContentTypes: string[] = ['application/pdf']
+): Promise<void> {
   if (USE_MOCK_API) {
     if (endpoint.includes('/events/dashboard/export')) {
       const csv = '\uFEFFTítulo;Categoria;Situação\nEvento demonstrativo;Congresso;Aberto';
@@ -190,8 +194,8 @@ export async function httpDownloadBlob(endpoint: string, filename: string): Prom
   }
 
   const contentType = response.headers.get('content-type') || '';
-  if (!contentType.includes('application/pdf')) {
-    throw new ApiError('O servidor não retornou um arquivo PDF válido.', [], 422);
+  if (!expectedContentTypes.some((expected) => contentType.toLowerCase().includes(expected))) {
+    throw new ApiError('O servidor retornou um formato de arquivo inesperado.', [], 422);
   }
 
   const blob = await response.blob();

@@ -1,3 +1,5 @@
+import { Card } from '../../../shared/ui/Card';
+import { CardSkeleton } from '../../../shared/ui/Skeleton';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Check, Save, Search, X } from 'lucide-react';
@@ -177,6 +179,18 @@ export const AttendancePage: React.FC = () => {
             </Button>
           </div>
         </div>
+
+        {selectedEventId && !loadingEvents && (
+          <Card padding="sm" className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold text-gray-500">Inscrições ativas neste evento</p>
+              <p className="text-sm text-gray-600">Nome, e-mail institucional, matrícula e situação de presença.</p>
+            </div>
+            <p className="text-2xl font-extrabold text-gray-900" aria-live="polite">
+              {isLoading ? '…' : attendances.length}
+            </p>
+          </Card>
+        )}
 
         {isLoading ? (
           <TableSkeleton rows={4} />

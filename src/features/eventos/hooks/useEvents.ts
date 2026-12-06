@@ -27,6 +27,30 @@ export function useEvents() {
   return { events, setEvents, isLoading, error, reload };
 }
 
+export function useManagedEvents() {
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const reload = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      setEvents(await eventsService.getManagedEvents());
+    } catch (err: unknown) {
+      setError((err as Error).message || 'Falha ao carregar seus eventos.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  return { events, setEvents, isLoading, error, reload };
+}
+
 export function useTeacherDashboardData() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [stats, setStats] = useState<DashboardStats | null>(null);
