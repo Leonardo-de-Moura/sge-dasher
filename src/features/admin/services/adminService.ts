@@ -7,6 +7,7 @@ import type {
   AdminCertificateItem,
   AdminEventItem,
   AdminMetrics,
+  EventCapacityDiscrepancy,
   AdminUserSummary,
   AdminUsersFilter,
   AuditLogEntry,
@@ -22,6 +23,9 @@ function mapUserSummary(u: AdminUserSummary): AdminUserSummary {
 export const adminService = {
   getMetrics: (): Promise<AdminMetrics> =>
     httpRequest<AdminMetrics>('/admin/metricas'),
+
+  getCapacityDiscrepancies: (): Promise<EventCapacityDiscrepancy[]> =>
+    httpRequest<EventCapacityDiscrepancy[]>('/admin/auditoria/vagas'),
 
   getUsers: async (filter: AdminUsersFilter = {}): Promise<PaginatedResult<AdminUserSummary>> => {
     const query = new URLSearchParams();

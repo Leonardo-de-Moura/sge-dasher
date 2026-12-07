@@ -39,10 +39,11 @@ export const TeacherDashboardPage: React.FC = () => {
               <Users className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-gray-500">Total de inscritos</p>
+              <p className="text-xs font-semibold text-gray-500">Vagas ocupadas</p>
               <p className="text-2xl font-extrabold text-gray-900">
-                {stats?.totalEnrolledCount ?? events.reduce((acc, e) => acc + e.enrolledSlots, 0)}
+                {stats?.occupiedSlots ?? events.filter((e) => e.status !== 'Cancelado').reduce((acc, e) => acc + e.enrolledSlots, 0)}
               </p>
+              <p className="text-[11px] text-gray-500">Eventos não cancelados</p>
             </div>
           </Card>
 

@@ -28,6 +28,7 @@ export interface ParticipantAttendance {
   email: string;
   matricula: string;
   status: 'presente' | 'ausente' | 'pendente';
+  registrationStatus: 'confirmado' | 'pendente';
   avatarUrl?: string;
   certificateIssued?: boolean;
 }

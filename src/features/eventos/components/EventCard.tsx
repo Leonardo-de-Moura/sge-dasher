@@ -59,7 +59,9 @@ export const EventCard: React.FC<EventCardProps> = ({
             </span>
             <span className="flex items-center gap-1">
               <Users className="w-3.5 h-3.5 text-gray-400" aria-hidden="true" />
-              {event.enrolledSlots} / {event.totalSlots} inscritos
+              {event.status === 'Cancelado'
+                ? `${event.enrolledSlots} inscrições históricas`
+                : `${event.enrolledSlots} / ${event.totalSlots} vagas ocupadas`}
             </span>
             <span className="flex items-center gap-1 min-w-0">
               <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" aria-hidden="true" />

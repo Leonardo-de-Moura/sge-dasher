@@ -65,7 +65,7 @@ export const AdminEventsPage: React.FC = () => {
       header: 'Vagas',
       render: (ev) => (
         <span className="font-semibold text-gray-700">
-          {ev.enrolledSlots} / {ev.totalSlots}
+          {ev.status === 'Cancelado' ? `${ev.enrolledSlots} inscrições históricas` : `${ev.enrolledSlots} / ${ev.totalSlots} vagas ocupadas`}
         </span>
       ),
     },
@@ -99,7 +99,7 @@ export const AdminEventsPage: React.FC = () => {
             onClick={() => navigate(`/admin/eventos/inscritos?eventId=${encodeURIComponent(ev.id)}`)}
             leftIcon={<Users className="w-4 h-4" />}
           >
-            Inscritos ({ev.enrolledSlots})
+            Inscrições confirmadas ({ev.enrolledSlots})
           </Button>
           <Button
             variant="outline"

@@ -70,7 +70,7 @@ export const TeacherManagePage: React.FC = () => {
       header: 'Inscritos',
       render: (ev) => (
         <span className="font-semibold text-gray-700">
-          {ev.enrolledSlots} / {ev.totalSlots}
+          {ev.status === 'Cancelado' ? `${ev.enrolledSlots} históricas` : `${ev.enrolledSlots} / ${ev.totalSlots}`}
         </span>
       ),
     },
@@ -104,7 +104,7 @@ export const TeacherManagePage: React.FC = () => {
             onClick={() => navigate(`/professor/presencas?eventId=${encodeURIComponent(ev.id)}`)}
             leftIcon={<Users className="w-4 h-4" />}
           >
-            Inscritos ({ev.enrolledSlots})
+            Inscrições confirmadas ({ev.enrolledSlots})
           </Button>
           <Button
             variant="ghost"

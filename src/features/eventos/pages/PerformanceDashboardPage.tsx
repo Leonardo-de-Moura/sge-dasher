@@ -62,7 +62,8 @@ export const PerformanceDashboardPage: React.FC = () => {
   };
 
   const maxTrend = Math.max(...(dashboard?.registrationTrend.map((item) => item.registrations) ?? [0]), 1);
-  const maxEvent = Math.max(...(dashboard?.events.map((item) => item.registrations) ?? [0]), 1);
+  const operationalEvents = dashboard?.events.filter((item) => item.status !== 'Cancelado') ?? [];
+  const maxEvent = Math.max(...operationalEvents.map((item) => item.registrations), 1);
 
   return (
     <DashboardLayout
@@ -171,7 +172,7 @@ export const PerformanceDashboardPage: React.FC = () => {
               </Card>
               <Card padding="sm" className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-primary flex items-center justify-center"><Users className="w-5 h-5" /></div>
-                <div><p className="text-xs text-gray-500">Inscrições recebidas</p><p className="text-2xl font-extrabold">{dashboard.totalRegistrations}</p><p className="text-[11px] text-gray-500">{dashboard.confirmedParticipants} confirmadas</p></div>
+                <div><p className="text-xs text-gray-500">Inscrições ativas</p><p className="text-2xl font-extrabold">{dashboard.totalRegistrations}</p><p className="text-[11px] text-gray-500">{dashboard.confirmedParticipants} confirmadas · {dashboard.pendingRegistrations} pendentes</p></div>
               </Card>
               <Card padding="sm" className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center"><CheckSquare className="w-5 h-5" /></div>
@@ -185,9 +186,9 @@ export const PerformanceDashboardPage: React.FC = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <Card className="space-y-4">
-                <div className="flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" /><h2 className="text-base font-bold">Inscrições por evento</h2></div>
+                <div className="flex items-center gap-2"><BarChart3 className="w-5 h-5 text-primary" /><h2 className="text-base font-bold">Inscrições ativas por evento</h2></div>
                 <div className="space-y-3">
-                  {dashboard.events.map((item) => (
+                  {operationalEvents.map((item) => (
                     <div key={item.id}>
                       <div className="flex justify-between gap-3 text-xs mb-1"><span className="font-semibold truncate">{item.title}</span><span className="text-gray-500">{item.registrations}</span></div>
                       <div className="h-2.5 rounded-full bg-gray-100 overflow-hidden"><div className="h-full rounded-full bg-[#65a34e]" style={{ width: `${Math.max(3, item.registrations * 100 / maxEvent)}%` }} /></div>
@@ -216,8 +217,8 @@ export const PerformanceDashboardPage: React.FC = () => {
               <h2 className="text-base font-bold">Desempenho por evento</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead><tr className="border-b border-gray-200 text-gray-500"><th className="py-3 pr-4">Evento</th><th className="py-3 pr-4">Inscrições</th><th className="py-3 pr-4">Confirmados</th><th className="py-3 pr-4">Presenças</th><th className="py-3 pr-4">Comparecimento</th><th className="py-3">Ocupação</th></tr></thead>
-                  <tbody>{dashboard.events.map((item) => <tr key={item.id} className="border-b border-gray-100"><td className="py-3 pr-4 font-semibold">{item.title}</td><td className="py-3 pr-4">{item.registrations}</td><td className="py-3 pr-4">{item.confirmedParticipants}</td><td className="py-3 pr-4">{item.attendanceCount}</td><td className="py-3 pr-4">{item.attendanceRate}%</td><td className="py-3">{item.occupancyRate}%</td></tr>)}</tbody>
+                  <thead><tr className="border-b border-gray-200 text-gray-500"><th className="py-3 pr-4">Evento</th><th className="py-3 pr-4">Situação</th><th className="py-3 pr-4">Inscrições ativas</th><th className="py-3 pr-4">Confirmados</th><th className="py-3 pr-4">Pendentes</th><th className="py-3 pr-4">Presenças</th><th className="py-3 pr-4">Comparecimento</th><th className="py-3">Ocupação</th></tr></thead>
+                  <tbody>{dashboard.events.map((item) => <tr key={item.id} className="border-b border-gray-100"><td className="py-3 pr-4 font-semibold">{item.title}</td><td className="py-3 pr-4">{item.status}</td><td className="py-3 pr-4">{item.registrations}</td><td className="py-3 pr-4">{item.confirmedParticipants}</td><td className="py-3 pr-4">{item.pendingRegistrations}</td><td className="py-3 pr-4">{item.attendanceCount}</td><td className="py-3 pr-4">{item.attendanceRate}%</td><td className="py-3">{item.status === 'Cancelado' ? 'Histórica' : `${item.occupancyRate}%`}</td></tr>)}</tbody>
                 </table>
               </div>
             </Card>

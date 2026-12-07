@@ -9,8 +9,21 @@ export interface AdminMetrics {
   totalEvents: number;
   activeEvents: number;
   totalRegistrations: number;
+  confirmedParticipants: number;
+  pendingRegistrations: number;
+  occupiedSlots: number;
   issuedCertificates: number;
   revokedCertificates: number;
+}
+
+export interface EventCapacityDiscrepancy {
+  eventId: string;
+  eventTitle: string;
+  eventStatus: string;
+  totalSlots: number;
+  storedOccupiedSlots: number;
+  calculatedOccupiedSlots: number;
+  difference: number;
 }
 
 export interface AdminUserSummary extends User {

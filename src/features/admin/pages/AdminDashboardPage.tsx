@@ -21,7 +21,7 @@ import { RoleDistributionChart } from '../components/RoleDistributionChart';
 import { useAdminDashboard } from '../hooks/useAdminDashboard';
 
 export const AdminDashboardPage: React.FC = () => {
-  const { metrics, recentAudit, isLoading, error, reload } = useAdminDashboard();
+  const { metrics, recentAudit, capacityDiscrepancies, isLoading, error, reload } = useAdminDashboard();
 
   return (
     <DashboardLayout
@@ -42,7 +42,7 @@ export const AdminDashboardPage: React.FC = () => {
           <>
             <section
               aria-label="Métricas globais do sistema"
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
             >
               <AdminStatCard
                 label="Usuários cadastrados"
@@ -58,11 +58,18 @@ export const AdminDashboardPage: React.FC = () => {
                 icon={<Calendar className="w-6 h-6" />}
               />
               <AdminStatCard
-                label="Inscrições confirmadas"
+                label="Inscrições ativas"
                 value={metrics.totalRegistrations}
-                helper="Em todos os eventos"
+                helper={`${metrics.confirmedParticipants} confirmadas · ${metrics.pendingRegistrations} pendentes (inclui eventos cancelados)`}
                 accentClass="bg-emerald-50 text-[#006A38]"
                 icon={<CheckCircle2 className="w-6 h-6" />}
+              />
+              <AdminStatCard
+                label="Vagas ocupadas"
+                value={metrics.occupiedSlots}
+                helper="Eventos não cancelados"
+                accentClass="bg-blue-50 text-blue-700"
+                icon={<Users className="w-6 h-6" />}
               />
               <AdminStatCard
                 label="Certificados válidos"
@@ -72,6 +79,28 @@ export const AdminDashboardPage: React.FC = () => {
                 icon={<Award className="w-6 h-6" />}
               />
             </section>
+
+            <Card className="space-y-3" aria-label="Auditoria de vagas">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-bold text-gray-900">Auditoria de vagas</h2>
+                  <p className="text-xs text-gray-500">Comparação somente leitura entre o contador e as inscrições confirmadas.</p>
+                </div>
+                <Badge variant={capacityDiscrepancies.length === 0 ? 'success' : 'warning'}>
+                  {capacityDiscrepancies.length} divergência(s)
+                </Badge>
+              </div>
+              {capacityDiscrepancies.length === 0 ? (
+                <p className="text-sm text-gray-600">Nenhuma divergência encontrada.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead><tr className="border-b border-gray-200 text-gray-500"><th className="py-2 pr-3">Evento</th><th className="py-2 pr-3">Situação</th><th className="py-2 pr-3">Contador</th><th className="py-2 pr-3">Calculado</th><th className="py-2">Diferença</th></tr></thead>
+                    <tbody>{capacityDiscrepancies.map((item) => <tr key={item.eventId} className="border-b border-gray-100"><td className="py-2 pr-3 font-semibold">{item.eventTitle}</td><td className="py-2 pr-3">{item.eventStatus}</td><td className="py-2 pr-3">{item.storedOccupiedSlots} / {item.totalSlots}</td><td className="py-2 pr-3">{item.calculatedOccupiedSlots}</td><td className="py-2">{item.difference > 0 ? '+' : ''}{item.difference}</td></tr>)}</tbody>
+                  </table>
+                </div>
+              )}
+            </Card>
 
             <section
               aria-label="Acesso rápido e supervisão de portais"

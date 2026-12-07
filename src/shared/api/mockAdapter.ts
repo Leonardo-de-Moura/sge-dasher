@@ -178,6 +178,59 @@ const mockEvents = new Map<string, MockEvent>([
 ]);
 
 const mockRegistrations = new Map<string, MockRegistration>();
+
+function countRegistrations(eventId: string, status?: MockRegistration['status']): number {
+  return Array.from(mockRegistrations.values()).filter((registration) =>
+    registration.eventId === eventId && (status ? registration.status === status : registration.status !== 'cancelado')
+  ).length;
+}
+
+function syncMockEventOccupancy(eventId: string): number {
+  const event = mockEvents.get(eventId);
+  if (!event) return 0;
+  event.enrolledSlots = countRegistrations(eventId, 'confirmado');
+  return event.enrolledSlots;
+}
+
+function seedMockRegistrations(): void {
+  for (const event of mockEvents.values()) {
+    const confirmedCount = event.enrolledSlots;
+    for (let index = 0; index < confirmedCount; index += 1) {
+      const id = `seed-${event.id}-confirmed-${index + 1}`;
+      mockRegistrations.set(id, {
+        id,
+        userId: index === 0 && event.id === '1' ? 'usr-student-1' : `mock-participant-${event.id}-${index + 1}`,
+        eventId: event.id,
+        eventTitle: event.title,
+        date: formatIsoToDatePtBr(event.startDate),
+        status: 'confirmado',
+        ticketCode: `IFCE-SEED-${event.id}-${index + 1}`,
+      });
+    }
+    const pendingId = `seed-${event.id}-pending`;
+    mockRegistrations.set(pendingId, {
+      id: pendingId,
+      userId: `mock-pending-${event.id}`,
+      eventId: event.id,
+      eventTitle: event.title,
+      date: formatIsoToDatePtBr(event.startDate),
+      status: 'pendente',
+      ticketCode: `IFCE-SEED-P-${event.id}`,
+    });
+    const cancelledId = `seed-${event.id}-cancelled`;
+    mockRegistrations.set(cancelledId, {
+      id: cancelledId,
+      userId: `mock-cancelled-${event.id}`,
+      eventId: event.id,
+      eventTitle: event.title,
+      date: formatIsoToDatePtBr(event.startDate),
+      status: 'cancelado',
+      ticketCode: `IFCE-SEED-C-${event.id}`,
+    });
+    syncMockEventOccupancy(event.id);
+  }
+}
+
 const mockAttendances = new Map<string, MockAttendance>([
   [
     'att-1',
@@ -193,6 +246,7 @@ const mockAttendances = new Map<string, MockAttendance>([
     },
   ],
 ]);
+seedMockRegistrations();
 const mockCertificates = new Map<string, MockCertificate>([
   [
     'cert-1',
@@ -353,7 +407,10 @@ export async function handleMockRequest<T>(
     return {
       eventsUnderManagement: list.length,
       activeEventsCount: list.filter((e) => e.status === 'Aberto').length,
-      totalEnrolledCount: list.reduce((acc, e) => acc + e.enrolledSlots, 0),
+      totalEnrolledCount: list.reduce((acc, e) => acc + countRegistrations(e.id), 0),
+      occupiedSlots: list.filter((e) => e.status !== 'Cancelado').reduce((sum, e) => sum + syncMockEventOccupancy(e.id), 0),
+      confirmedParticipants: list.reduce((sum, e) => sum + countRegistrations(e.id, 'confirmado'), 0),
+      pendingRegistrations: list.reduce((sum, e) => sum + countRegistrations(e.id, 'pendente'), 0),
       todayNewEnrolledCount: 3,
       confirmedAttendancePercentage: 88,
       issuedCertificatesCount: mockCertificates.size,
@@ -395,11 +452,14 @@ export async function handleMockRequest<T>(
     const eventMetrics = events.map((event) => {
       const registrations = activeRegistrations.filter((registration) => registration.eventId === event.id);
       const confirmed = registrations.filter((registration) => registration.status === 'confirmado');
+      const confirmedUserIds = new Set(confirmed.map((registration) => registration.userId));
       const attendanceCount = Array.from(mockAttendances.values()).filter((attendance) =>
-        attendance.eventId === event.id && attendance.status === 'presente'
+        attendance.eventId === event.id && attendance.status === 'presente' && confirmedUserIds.has(attendance.userId)
       ).length;
       const attendanceRate = confirmed.length ? Math.round(attendanceCount * 1000 / confirmed.length) / 10 : 0;
-      const occupancyRate = event.totalSlots ? Math.round(confirmed.length * 1000 / event.totalSlots) / 10 : 0;
+      const occupancyRate = event.status !== 'Cancelado' && event.totalSlots
+        ? Math.round(confirmed.length * 1000 / event.totalSlots) / 10
+        : 0;
       return {
         id: event.id,
         title: event.title,
@@ -410,21 +470,28 @@ export async function handleMockRequest<T>(
         totalSlots: event.totalSlots,
         registrations: registrations.length,
         confirmedParticipants: confirmed.length,
+        pendingRegistrations: registrations.filter((registration) => registration.status === 'pendente').length,
         attendanceCount,
         attendanceRate,
         occupancyRate,
       };
     });
 
-    const confirmedParticipants = eventMetrics.reduce((sum, event) => sum + event.confirmedParticipants, 0);
-    const attendanceCount = eventMetrics.reduce((sum, event) => sum + event.attendanceCount, 0);
-    const totalCapacity = eventMetrics.reduce((sum, event) => sum + event.totalSlots, 0);
-    const trendMap = new Map<string, { period: string; registrations: number; confirmedParticipants: number; attendanceCount: number }>();
-    for (const registration of activeRegistrations) {
-      const month = new Date(registration.date).toISOString().slice(0, 7);
-      const current = trendMap.get(month) ?? { period: month, registrations: 0, confirmedParticipants: 0, attendanceCount: 0 };
+    const operationalEventIds = new Set(events.filter((event) => event.status !== 'Cancelado').map((event) => event.id));
+    const operationalMetrics = eventMetrics.filter((event) => event.status !== 'Cancelado');
+    const operationalRegistrations = activeRegistrations.filter((registration) => operationalEventIds.has(registration.eventId));
+    const confirmedParticipants = operationalMetrics.reduce((sum, event) => sum + event.confirmedParticipants, 0);
+    const pendingRegistrations = operationalMetrics.reduce((sum, event) => sum + event.pendingRegistrations, 0);
+    const attendanceCount = operationalMetrics.reduce((sum, event) => sum + event.attendanceCount, 0);
+    const totalCapacity = events.filter((event) => event.status !== 'Cancelado').reduce((sum, event) => sum + event.totalSlots, 0);
+    const trendMap = new Map<string, { period: string; registrations: number; confirmedParticipants: number; pendingRegistrations: number; attendanceCount: number }>();
+    for (const registration of operationalRegistrations) {
+      const eventDate = events.find((event) => event.id === registration.eventId)?.startDate ?? registration.date;
+      const month = new Date(eventDate).toISOString().slice(0, 7);
+      const current = trendMap.get(month) ?? { period: month, registrations: 0, confirmedParticipants: 0, pendingRegistrations: 0, attendanceCount: 0 };
       current.registrations += 1;
       if (registration.status === 'confirmado') current.confirmedParticipants += 1;
+      if (registration.status === 'pendente') current.pendingRegistrations += 1;
       trendMap.set(month, current);
     }
 
@@ -441,8 +508,9 @@ export async function handleMockRequest<T>(
       totalEvents: events.length,
       upcomingEvents: events.filter((event) => new Date(event.startDate).getTime() > Date.now() && event.status !== 'Cancelado').length,
       completedEvents: events.filter((event) => event.endDate && new Date(event.endDate).getTime() < Date.now() && event.status !== 'Cancelado').length,
-      totalRegistrations: activeRegistrations.length,
+      totalRegistrations: operationalRegistrations.length,
       confirmedParticipants,
+      pendingRegistrations,
       attendanceCount,
       attendanceRate: confirmedParticipants ? Math.round(attendanceCount * 1000 / confirmedParticipants) / 10 : 0,
       occupancyRate: totalCapacity ? Math.round(confirmedParticipants * 1000 / totalCapacity) / 10 : 0,
@@ -570,8 +638,13 @@ export async function handleMockRequest<T>(
     if (!user) mockError(401, 'Não autenticado.');
     const ev = mockEvents.get(String(body.eventId));
     if (!ev) mockError(404, 'Evento não encontrado.');
+    if (Array.from(mockRegistrations.values()).some((registration) =>
+      registration.userId === user.id && registration.eventId === ev.id && registration.status !== 'cancelado'
+    )) mockError(409, 'Você já está inscrito neste evento.');
+    const occupied = syncMockEventOccupancy(ev.id);
+    if (ev.status !== 'Aberto' || occupied >= ev.totalSlots) mockError(400, 'Não há vagas disponíveis para este evento.');
     const reg: MockRegistration = {
-      id: `reg-${Date.now()}`,
+      id: `reg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       userId: user.id,
       eventId: ev.id,
       eventTitle: ev.title,
@@ -580,7 +653,8 @@ export async function handleMockRequest<T>(
       ticketCode: `IFCE-2026-${String(mockRegistrations.size + 1).padStart(4, '0')}`,
     };
     mockRegistrations.set(reg.id, reg);
-    ev.enrolledSlots += 1;
+    syncMockEventOccupancy(ev.id);
+    if (ev.enrolledSlots >= ev.totalSlots) ev.status = 'Esgotado';
     return reg as T;
   }
 
@@ -616,7 +690,14 @@ export async function handleMockRequest<T>(
   if (regCancelMatch && method === 'PATCH') {
     const reg = mockRegistrations.get(regCancelMatch[1]);
     if (!reg) mockError(404, 'Inscrição não encontrada.');
-    reg.status = 'cancelado';
+    if (reg.status !== 'cancelado') {
+      reg.status = 'cancelado';
+      const event = mockEvents.get(reg.eventId);
+      if (event) {
+        syncMockEventOccupancy(event.id);
+        if (event.status === 'Esgotado' && event.enrolledSlots < event.totalSlots) event.status = 'Aberto';
+      }
+    }
     return reg as T;
   }
 
@@ -682,6 +763,7 @@ export async function handleMockRequest<T>(
       const list = Array.from(mockUsers.values());
       const evs = Array.from(mockEvents.values());
       const certs = Array.from(mockCertificates.values());
+      const activeRegistrations = Array.from(mockRegistrations.values()).filter((registration) => registration.status !== 'cancelado');
       return {
         totalUsers: list.length,
         usersByRole: {
@@ -693,10 +775,31 @@ export async function handleMockRequest<T>(
         inactiveUsers: list.filter((u) => u.isActive === false).length,
         totalEvents: evs.length,
         activeEvents: evs.filter((e) => e.status === 'Aberto').length,
-        totalRegistrations: Array.from(mockRegistrations.values()).filter((r) => r.status !== 'cancelado').length,
+        totalRegistrations: activeRegistrations.length,
+        confirmedParticipants: activeRegistrations.filter((registration) => registration.status === 'confirmado').length,
+        pendingRegistrations: activeRegistrations.filter((registration) => registration.status === 'pendente').length,
+        occupiedSlots: evs.filter((event) => event.status !== 'Cancelado')
+          .reduce((sum, event) => sum + syncMockEventOccupancy(event.id), 0),
         issuedCertificates: certs.filter((c) => c.status === 'Valido').length,
         revokedCertificates: certs.filter((c) => c.status === 'Revogado').length,
       } as T;
+    }
+
+    if (pathOnly === '/admin/auditoria/vagas' && method === 'GET') {
+      return Array.from(mockEvents.values()).flatMap((event) => {
+        const calculated = countRegistrations(event.id, 'confirmado');
+        const stored = event.enrolledSlots;
+        if (calculated === stored) return [];
+        return [{
+          eventId: event.id,
+          eventTitle: event.title,
+          eventStatus: event.status,
+          totalSlots: event.totalSlots,
+          storedOccupiedSlots: stored,
+          calculatedOccupiedSlots: calculated,
+          difference: stored - calculated,
+        }];
+      }) as T;
     }
 
     if (pathOnly === '/admin/usuarios' && method === 'GET') {

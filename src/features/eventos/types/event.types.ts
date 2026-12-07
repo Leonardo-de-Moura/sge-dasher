@@ -59,6 +59,9 @@ export interface DashboardStats {
   eventsUnderManagement: number;
   activeEventsCount: number;
   totalEnrolledCount: number;
+  occupiedSlots: number;
+  confirmedParticipants: number;
+  pendingRegistrations: number;
   todayNewEnrolledCount: number;
   confirmedAttendancePercentage: number;
   issuedCertificatesCount: number;
@@ -84,6 +87,7 @@ export interface EventPerformance {
   totalSlots: number;
   registrations: number;
   confirmedParticipants: number;
+  pendingRegistrations: number;
   attendanceCount: number;
   attendanceRate: number;
   occupancyRate: number;
@@ -93,6 +97,7 @@ export interface RegistrationTrend {
   period: string;
   registrations: number;
   confirmedParticipants: number;
+  pendingRegistrations: number;
   attendanceCount: number;
 }
 
@@ -112,6 +117,7 @@ export interface PerformanceDashboard {
   completedEvents: number;
   totalRegistrations: number;
   confirmedParticipants: number;
+  pendingRegistrations: number;
   attendanceCount: number;
   attendanceRate: number;
   occupancyRate: number;

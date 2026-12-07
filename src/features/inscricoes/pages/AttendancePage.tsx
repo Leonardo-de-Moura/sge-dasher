@@ -73,6 +73,9 @@ export const AttendancePage: React.FC = () => {
         <div>
           <p className="font-bold text-gray-900">{item.name}</p>
           <p className="text-[11px] text-gray-500">{item.email}</p>
+          <Badge variant={item.registrationStatus === 'confirmado' ? 'success' : 'warning'} className="mt-1">
+            Inscrição {item.registrationStatus}
+          </Badge>
         </div>
       ),
     },
@@ -83,7 +86,7 @@ export const AttendancePage: React.FC = () => {
     },
     {
       key: 'status',
-      header: 'Situação',
+      header: 'Presença',
       render: (item) => (
         <Badge
           variant={

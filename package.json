@@ -12,6 +12,7 @@
     "backend:docker:local": "docker compose --env-file ../Sge-backbone/.env.local -f ../Sge-backbone/docker-compose.yml up --build",
     "build": "tsc -b && vite build",
     "lint": "tsc --noEmit",
+    "test:mock-dashboard": "VITE_USE_MOCK=true tsx scripts/mock-dashboard-smoke.ts",
     "preview": "vite preview",
     "start": "NODE_ENV=production node server.ts"
   },
