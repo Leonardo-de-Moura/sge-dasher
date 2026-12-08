@@ -113,6 +113,7 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItemConfig[]> = {
   ],
   Professor: [
     { label: 'Início', path: '/professor/inicio', icon: Home, mobilePriority: true },
+    { label: 'Inscrever-se em eventos', path: '/professor/eventos-disponiveis', icon: Calendar, mobilePriority: true },
     { label: 'Gerenciar', path: '/professor/gerenciar', icon: FolderKanban, mobilePriority: true },
     { label: 'Presenças', path: '/professor/presencas', icon: CheckSquare, mobilePriority: true },
     { label: 'QR Code', path: '/professor/qrcode', icon: QrCode },

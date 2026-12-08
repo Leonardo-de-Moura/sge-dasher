@@ -20,7 +20,7 @@ export interface EmailConfirmationResult {
 export interface RegisterStudentRequest {
   name: string;
   email: string;
-  matricula: string;
+  matricula?: string;
   password: string;
   confirmPassword: string;
 }

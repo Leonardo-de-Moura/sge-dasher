@@ -55,10 +55,13 @@ export const CreateEventPage: React.FC = () => {
   const [isLoadingInitial, setIsLoadingInitial] = useState(isEditMode);
   const [bannerPreview, setBannerPreview] = useState<string | null>(null);
   const [activities, setActivities] = useState<ActivityDraft[]>([]);
+  const [initialStartMinute, setInitialStartMinute] = useState<number | null>(null);
+  const [initialEndMinute, setInitialEndMinute] = useState<number | null>(null);
 
   const {
     register,
     handleSubmit,
+    watch,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<EventFormValues>({
@@ -67,6 +70,7 @@ export const CreateEventPage: React.FC = () => {
       title: '',
       category: 'Congresso',
       modality: 'Presencial',
+      meetingUrl: '',
       description: '',
       startDate: '',
       startTime: '08:00',
@@ -91,9 +95,11 @@ export const CreateEventPage: React.FC = () => {
     let active = true;
 
     eventsService
-      .getEventById(id)
+      .getEventForManagement(id)
       .then((ev) => {
         if (!active) return;
+        setInitialStartMinute(Math.floor(Date.parse(ev.rawStartDate || '') / 60_000));
+        setInitialEndMinute(Math.floor(Date.parse(ev.rawEndDate || '') / 60_000));
         setActivities((ev.activities || []).map((activity, index) => {
           const start = activity.startDate ? new Date(activity.startDate) : null;
           const end = activity.endDate ? new Date(activity.endDate) : null;
@@ -116,6 +122,7 @@ export const CreateEventPage: React.FC = () => {
           title: ev.title,
           category: ev.category,
           modality: ev.modality,
+          meetingUrl: ev.meetingUrl || '',
           description: ev.description,
           startDate: toInputDateValue(ev.rawStartDate || ev.startDate),
           startTime: ev.startTime || '08:00',
@@ -192,6 +199,18 @@ export const CreateEventPage: React.FC = () => {
     const startIso = new Date(`${values.startDate}T${values.startTime}:00`).toISOString();
     const endDateVal = values.endDate || values.startDate;
     const endIso = new Date(`${endDateVal}T${values.endTime}:00`).toISOString();
+    const startMinute = Math.floor(Date.parse(startIso) / 60_000);
+    const endMinute = Math.floor(Date.parse(endIso) / 60_000);
+    const startChanged = isEditMode && initialStartMinute !== null && startMinute !== initialStartMinute;
+    const scheduleChanged = !isEditMode || startChanged || (initialEndMinute !== null && endMinute !== initialEndMinute);
+    if ((!isEditMode || startChanged) && new Date(startIso).getTime() < Date.now() + 24 * 60 * 60 * 1000) {
+      toast.error('O início do evento deve ocorrer pelo menos 24 horas após o horário atual.');
+      return;
+    }
+    if (scheduleChanged && new Date(endIso).getTime() - new Date(startIso).getTime() < 15 * 60 * 1000) {
+      toast.error('O evento deve durar pelo menos 15 minutos.');
+      return;
+    }
 
     const invalidActivity = activities.find((activity) =>
       !activity.title.trim() ||
@@ -208,6 +227,7 @@ export const CreateEventPage: React.FC = () => {
       description: values.description,
       category: values.category,
       modality: values.modality,
+      meetingUrl: values.modality === 'Online' ? values.meetingUrl?.trim() : undefined,
       startDate: startIso,
       endDate: endIso,
       workload: values.workload,
@@ -301,6 +321,18 @@ export const CreateEventPage: React.FC = () => {
                   {...register('modality')}
                 />
               </div>
+
+              {watch('modality') === 'Online' && (
+                <Input
+                  label="Link de acesso à reunião online"
+                  type="url"
+                  required
+                  placeholder="https://..."
+                  helperText="Use o link HTTPS da plataforma de reunião."
+                  error={errors.meetingUrl?.message}
+                  {...register('meetingUrl')}
+                />
+              )}
 
               <div className="flex flex-col gap-1.5 text-left">
                 <label htmlFor="event-description" className="text-xs sm:text-sm font-semibold text-gray-700">

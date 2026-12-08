@@ -31,6 +31,7 @@ export interface EventItem {
   status: 'Aberto' | 'Esgotado' | 'Encerrado' | 'Cancelado';
   dayMonth: string;
   imageUrl?: string;
+  meetingUrl?: string;
   organizerId?: string;
   organizerName?: string;
   organizerEmail?: string;
@@ -46,6 +47,7 @@ export interface CreateEventRequest {
   endDate: string;
   workload: string;
   location: string;
+  meetingUrl?: string;
   totalSlots: number;
   dayMonth?: string;
   activities?: Activity[];

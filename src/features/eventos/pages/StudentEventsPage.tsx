@@ -169,7 +169,10 @@ export const StudentEventsPage: React.FC = () => {
 
             {activeEvent && (
               <EventDetailPanel
-                event={activeEvent}
+                event={{
+                  ...activeEvent,
+                  meetingUrl: registrations.find((registration) => registration.eventId === activeEvent.id && registration.status === 'confirmado')?.meetingUrl,
+                }}
                 isRegistered={registeredIds.has(activeEvent.id)}
                 isSubmitting={isSubmitting}
                 mobileOpen={mobilePanelOpen}

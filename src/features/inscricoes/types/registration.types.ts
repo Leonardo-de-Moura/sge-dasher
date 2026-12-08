@@ -5,6 +5,21 @@ export interface Registration {
   date: string;
   status: 'confirmado' | 'pendente' | 'cancelado';
   ticketCode: string;
+  meetingUrl?: string;
+}
+
+export interface StudentParticipation {
+  eventId: string;
+  title: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  location: string;
+  modality: string;
+  organizerName: string;
+  attendanceStatus: 'presente_aprovada' | 'aguardando_validacao';
+  certificateStatus: 'disponivel' | 'aguardando_validacao' | 'indisponivel' | 'revogado';
+  certificateId?: string;
 }
 
 export interface TicketDetails {

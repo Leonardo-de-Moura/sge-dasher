@@ -8,8 +8,8 @@ export const loginSchema = z.object({
 export const registerStudentSchema = z
   .object({
     name: z.string().trim().min(3, 'Informe seu nome completo.'),
-    email: z.string().trim().email('Informe um e-mail institucional válido.'),
-    matricula: z.string().trim().min(4, 'Informe sua matrícula.'),
+    email: z.string().trim().email('Informe um e-mail válido.'),
+    matricula: z.string().trim().optional().or(z.literal('')).refine((value) => !value || value.length >= 4 && value.length <= 40, 'A matrícula deve ter entre 4 e 40 caracteres.'),
     password: z
       .string()
       .min(8, 'A senha deve ter pelo menos 8 caracteres.')

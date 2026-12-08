@@ -193,6 +193,7 @@ export default function App() {
                 <Route element={<ProtectedRoute loginRoleHint="Professor" />}>
                   <Route element={<RoleRoute minRole="Professor" />}>
                     <Route path="/professor/inicio" element={<TeacherDashboardPage />} />
+                  <Route path="/professor/eventos-disponiveis" element={<StudentEventsPage />} />
                     <Route path="/professor/desempenho" element={<PerformanceDashboardPage />} />
                     <Route path="/professor/criar-evento" element={<CreateEventPage />} />
                     <Route path="/professor/editar-evento/:id" element={<CreateEventPage />} />

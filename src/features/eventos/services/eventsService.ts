@@ -40,6 +40,7 @@ interface RawEventDto {
   enrolledSlots: number;
   status: EventItem['status'];
   imageUrl?: string;
+  meetingUrl?: string;
   organizerId?: string;
   organizerName?: string;
   organizerEmail?: string;
@@ -66,6 +67,7 @@ export function mapRawEventToItem(ev: RawEventDto): EventItem {
     enrolledSlots: ev.enrolledSlots,
     status: ev.status,
     imageUrl: ev.imageUrl,
+    meetingUrl: ev.meetingUrl,
     organizerId: ev.organizerId,
     organizerName: ev.organizerName,
     organizerEmail: ev.organizerEmail,
@@ -105,6 +107,11 @@ export const eventsService = {
 
   getEventById: async (id: string): Promise<EventItem> => {
     const raw = await httpRequest<RawEventDto>(`/events/${encodeURIComponent(id)}`);
+    return mapRawEventToItem(raw);
+  },
+
+  getEventForManagement: async (id: string): Promise<EventItem> => {
+    const raw = await httpRequest<RawEventDto>(`/events/${encodeURIComponent(id)}/manage`);
     return mapRawEventToItem(raw);
   },
 

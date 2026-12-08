@@ -23,6 +23,7 @@
 
   --color-text: #1A1A1A;
   --color-text-muted: #5F6B67;
+  color-scheme: light;
 
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
@@ -220,6 +221,7 @@
 
 /* Dark mode: neutral surfaces and text use theme variables across existing components. */
 html[data-theme='dark'] {
+  color-scheme: dark;
   --color-bg: #111714;
   --color-surface: #1A211D;
   --color-surface-muted: #222B26;

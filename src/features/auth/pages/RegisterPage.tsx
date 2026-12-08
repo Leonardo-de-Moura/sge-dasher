@@ -53,7 +53,7 @@ export const RegisterPage: React.FC<{ roleVariant: 'Aluno' | 'Professor' }> = ({
       const user = await authService.registerStudent({
         name: values.name,
         email: values.email,
-        matricula: values.matricula,
+        matricula: values.matricula?.trim() || undefined,
         password: values.password,
         confirmPassword: values.confirmPassword,
       });
@@ -195,7 +195,8 @@ export const RegisterPage: React.FC<{ roleVariant: 'Aluno' | 'Professor' }> = ({
             {...teacherForm.register('email')}
           />
           <Input
-            label="Matrícula SIAPE (Opcional)"
+            label="SIAPE"
+            required
             placeholder="Digite seu número SIAPE"
             leftIcon={<Hash className="w-4 h-4" />}
             error={errors.siape?.message}

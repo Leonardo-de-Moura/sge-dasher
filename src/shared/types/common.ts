@@ -7,6 +7,7 @@ export interface User {
   role: UserRole;
   matricula?: string;
   siape?: string;
+  isRootAdministrator?: boolean;
   avatarUrl?: string;
   isActive?: boolean;
   emailConfirmed?: boolean;

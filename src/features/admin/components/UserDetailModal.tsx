@@ -49,6 +49,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   const isActive = user.isActive !== false;
   const roleChanged = selectedRole !== user.role;
   const preventsSelfDemote = isSelf && selectedRole !== 'Administrador';
+  const isRoot = user.isRootAdministrator === true;
 
   const handleConfirmRole = async () => {
     try {
@@ -103,6 +104,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               <Badge variant={user.role === 'Administrador' ? 'admin' : 'success'}>
                 {ROLE_LABELS[user.role]}
               </Badge>
+              {isRoot && <Badge variant="admin">Administrador raiz</Badge>}
               <Badge variant={isActive ? 'success' : 'danger'}>
                 {isActive ? 'Ativo' : 'Inativo'}
               </Badge>
@@ -130,12 +132,11 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
             Cadastrado em: <strong className="text-gray-700">{formatDateTimePtBr(user.createdAt)}</strong>
           </div>
 
-          {isSelf && (
+          {(isSelf || isRoot) && (
             <div className="p-3 rounded-2xl bg-[#DCE8F8] text-[#1E3A5F] text-xs flex items-start gap-2">
               <ShieldAlert className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
               <span>
-                Esta é a sua própria conta de Administrador. Por segurança, o sistema impede remover
-                seu próprio papel administrativo ou desativar seu acesso.
+                {isRoot ? 'Esta conta é o administrador raiz protegido do sistema. Seu perfil e acesso não podem ser removidos.' : 'Esta é a sua própria conta de Administrador. Por segurança, o sistema impede remover seu próprio papel administrativo ou desativar seu acesso.'}
               </span>
             </div>
           )}
@@ -144,7 +145,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
             <Select
               label="Alterar perfil de acesso"
               value={selectedRole}
-              disabled={isSelf}
+              disabled={isSelf || isRoot}
               onChange={(e) => setSelectedRole(e.target.value as UserRole)}
               options={ROLE_OPTIONS}
             />
@@ -152,7 +153,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               variant="admin"
               size="sm"
               fullWidth
-              disabled={!roleChanged || preventsSelfDemote || isBusy}
+              disabled={isRoot || !roleChanged || preventsSelfDemote || isBusy}
               leftIcon={<UserCheck className="w-4 h-4" />}
               onClick={() => setConfirmAction('role')}
             >
@@ -175,7 +176,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               variant={isActive ? 'danger' : 'primary'}
               size="sm"
               fullWidth
-              disabled={isSelf || isBusy}
+              disabled={isSelf || isRoot || isBusy}
               leftIcon={<Power className="w-4 h-4" />}
               onClick={() => setConfirmAction('status')}
             >

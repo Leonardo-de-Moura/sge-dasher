@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, CalendarPlus, CheckCircle2, Clock, Download, MapPin, User, X } from 'lucide-react';
+import { Calendar, CalendarPlus, CheckCircle2, Clock, Download, ExternalLink, MapPin, User, X } from 'lucide-react';
 import { Button } from '../../../shared/ui/Button';
 import type { EventItem } from '../types/event.types';
 import { downloadIcs, getGoogleCalendarUrl } from '../utils/calendar';
@@ -170,9 +170,16 @@ export const EventDetailPanel: React.FC<EventDetailPanelProps> = ({
 
     <div className="pt-2">
       {isRegistered ? (
-        <div className="p-3.5 rounded-2xl bg-[#C9EEB4] text-[#004D26] text-center text-xs font-bold flex items-center justify-center gap-2">
-          <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-          <span>Você já está inscrito neste evento</span>
+        <div className="space-y-2">
+          <div className="p-3.5 rounded-2xl bg-[#C9EEB4] text-[#004D26] text-center text-xs font-bold flex items-center justify-center gap-2">
+            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+            <span>Você já está inscrito neste evento</span>
+          </div>
+          {event.meetingUrl && (
+            <a href={event.meetingUrl} target="_blank" rel="noopener noreferrer" className="min-h-11 rounded-xl bg-[#006A38] px-4 py-2 text-sm font-bold text-white flex items-center justify-center gap-2 hover:bg-[#004D26]">
+              <ExternalLink className="h-4 w-4" aria-hidden="true" /> Acessar reunião
+            </a>
+          )}
         </div>
       ) : (
         <Button

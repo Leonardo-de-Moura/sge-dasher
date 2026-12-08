@@ -101,9 +101,12 @@ export const AdminUsersPage: React.FC = () => {
       key: 'role',
       header: 'Perfil',
       render: (item) => (
-        <Badge variant={item.role === 'Administrador' ? 'admin' : 'success'}>
-          {ROLE_LABELS[item.role]}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge variant={item.role === 'Administrador' ? 'admin' : 'success'}>
+            {ROLE_LABELS[item.role]}
+          </Badge>
+          {item.isRootAdministrator && <Badge variant="admin">Raiz protegido</Badge>}
+        </div>
       ),
     },
     {

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, Ticket, XCircle } from 'lucide-react';
+import { Calendar, ExternalLink, Ticket, XCircle } from 'lucide-react';
 import { DashboardLayout } from '../../../shared/layout/DashboardLayout';
 import { Badge } from '../../../shared/ui/Badge';
 import { Button } from '../../../shared/ui/Button';
@@ -162,6 +162,11 @@ export const StudentRegistrationsPage: React.FC = () => {
                     <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{reg.date}</span>
                   </p>
+                  {reg.meetingUrl && reg.status === 'confirmado' && (
+                    <a href={reg.meetingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#006A38] hover:underline">
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" /> Acessar reunião
+                    </a>
+                  )}
                 </div>
 
                 {reg.status !== 'cancelado' && (

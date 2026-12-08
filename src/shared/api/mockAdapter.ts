@@ -16,6 +16,7 @@ interface MockEvent {
   dayMonth?: string;
   workload: string;
   location: string;
+  meetingUrl?: string;
   totalSlots: number;
   enrolledSlots: number;
   status: 'Aberto' | 'Esgotado' | 'Encerrado' | 'Cancelado';
@@ -45,6 +46,7 @@ interface MockRegistration {
   date: string;
   status: 'confirmado' | 'pendente' | 'cancelado';
   ticketCode: string;
+  meetingUrl?: string;
 }
 
 interface MockAttendance {
@@ -326,6 +328,7 @@ export async function handleMockRequest<T>(
       email: String(body.email || '').trim().toLowerCase(),
       password: String(body.password || ''),
       role: 'Administrador',
+      isRootAdministrator: true,
       siape: 'ADM-MOCK',
       isActive: true,
       emailConfirmed: true,
@@ -366,14 +369,17 @@ export async function handleMockRequest<T>(
       mockError(409, 'Já existe uma conta com este e-mail.');
     }
     const role: UserRole = pathOnly.endsWith('teacher') ? 'Professor' : 'Aluno';
+    const siape = String(body.siape || '').trim();
+    if (role === 'Professor' && (siape.length < 4 || siape.length > 40)) mockError(400, 'Informe um SIAPE válido.');
+    if (role === 'Professor' && Array.from(mockUsers.values()).some((u) => u.siape === siape)) mockError(409, 'Já existe uma conta cadastrada com este SIAPE.');
     const user: MockUser = {
       id: `usr-${Date.now()}`,
       name: String(body.name || '').trim(),
       email,
       password: String(body.password || ''),
       role,
-      matricula: role === 'Aluno' ? String(body.matricula || '') : undefined,
-      siape: role === 'Professor' ? String(body.siape || '') : undefined,
+      matricula: role === 'Aluno' && String(body.matricula || '').trim() ? String(body.matricula).trim() : undefined,
+      siape: role === 'Professor' ? siape : undefined,
       isActive: true,
       emailConfirmed: true,
       createdAt: new Date().toISOString(),
@@ -543,6 +549,9 @@ export async function handleMockRequest<T>(
   if (pathOnly === '/events' && method === 'POST') {
     const user = getMockCurrentUser();
     if (!user || user.role === 'Aluno') mockError(403, 'Sem permissão.');
+    if (Date.parse(String(body.startDate)) < Date.now() + 24 * 60 * 60 * 1000) mockError(400, 'O início do evento deve ocorrer pelo menos 24 horas após o horário atual.');
+    if (Date.parse(String(body.endDate)) - Date.parse(String(body.startDate)) < 15 * 60 * 1000) mockError(400, 'O evento deve durar pelo menos 15 minutos.');
+    if (body.modality === 'Online' && (!/^https:\/\//i.test(String(body.meetingUrl || '')) || !URL.canParse(String(body.meetingUrl)))) mockError(400, 'Informe uma URL HTTPS válida para a reunião online.');
     const id = String(mockEvents.size + 1);
     const created: MockEvent = {
       id,
@@ -555,6 +564,7 @@ export async function handleMockRequest<T>(
       dayMonth: body.dayMonth,
       workload: body.workload,
       location: body.location,
+      meetingUrl: body.modality === 'Online' ? String(body.meetingUrl) : undefined,
       totalSlots: Number(body.totalSlots || 50),
       enrolledSlots: 0,
       status: 'Aberto',
@@ -600,6 +610,14 @@ export async function handleMockRequest<T>(
     };
     mockQrCodes.set(eventId, created);
     return created as T;
+  }
+
+  const managementEventMatch = pathOnly.match(/^\/events\/([^/]+)\/manage$/);
+  if (managementEventMatch && method === 'GET') {
+    const user = getMockCurrentUser();
+    const ev = mockEvents.get(decodeURIComponent(managementEventMatch[1]));
+    if (!user || !ev || (user.role === 'Professor' && ev.organizerId !== user.id)) mockError(403, 'Sem permissão.');
+    return ev as T;
   }
 
   const eventByIdMatch = pathOnly.match(/^\/events\/([^/]+)$/);
@@ -664,10 +682,40 @@ export async function handleMockRequest<T>(
     return reg as T;
   }
 
+  if (pathOnly === '/registrations/my/participations' && method === 'GET') {
+    const user = getMockCurrentUser();
+    if (!user) mockError(401, 'Não autenticado.');
+    const rows = Array.from(mockAttendances.values()).filter((attendance) => attendance.userId === user.id && attendance.checkInAt && attendance.status !== 'ausente').flatMap((attendance) => {
+      const event = mockEvents.get(attendance.eventId);
+      if (!event || event.status === 'Cancelado' || Date.parse(String(event.endDate || event.startDate)) > Date.now()) return [];
+      const certificate = Array.from(mockCertificates.values()).find((item) => item.userId === user.id && item.eventId === event.id);
+      return [{
+        eventId: event.id,
+        title: event.title,
+        description: event.description,
+        startDate: event.startDate,
+        endDate: event.endDate || event.startDate,
+        location: event.location,
+        modality: event.modality,
+        organizerName: event.organizerName || 'Docente IFCE',
+        attendanceStatus: attendance.status === 'presente' ? 'presente_aprovada' : 'aguardando_validacao',
+        certificateStatus: attendance.status !== 'presente' ? 'aguardando_validacao' :
+          certificate?.status === 'Valido' ? 'disponivel' : certificate?.status === 'Revogado' ? 'revogado' : 'indisponivel',
+        certificateId: certificate?.status === 'Valido' ? certificate.id : undefined,
+      }];
+    });
+    const page = Math.max(1, Number(query.get('page') || 1));
+    const pageSize = Math.min(50, Math.max(1, Number(query.get('pageSize') || 20)));
+    return { items: rows.slice((page - 1) * pageSize, page * pageSize), total: rows.length, page, pageSize } as T;
+  }
+
   if (pathOnly === '/registrations/my' && method === 'GET') {
     const user = getMockCurrentUser();
     if (!user) mockError(401, 'Não autenticado.');
-    return Array.from(mockRegistrations.values()).filter((r) => r.userId === user.id) as T;
+    return Array.from(mockRegistrations.values()).filter((r) => r.userId === user.id).map((r) => ({
+      ...r,
+      meetingUrl: r.status === 'confirmado' && mockEvents.get(r.eventId)?.status !== 'Cancelado' ? mockEvents.get(r.eventId)?.meetingUrl : undefined,
+    })) as T;
   }
 
   const regTicketMatch = pathOnly.match(/^\/registrations\/([^/]+)\/ticket$/);
@@ -907,6 +955,8 @@ export async function handleMockRequest<T>(
       if (!['Aluno', 'Professor', 'Administrador'].includes(nextRole)) {
         mockError(400, 'Papel inválido.');
       }
+      if (target.isRootAdministrator && nextRole !== 'Administrador') mockError(403, 'O administrador raiz é protegido e não pode ser rebaixado.');
+      if (nextRole === 'Professor' && !target.siape) mockError(400, 'Informe um SIAPE antes de atribuir o perfil de Professor.');
       if (target.id === actor.id && nextRole !== 'Administrador') {
         mockError(409, 'Você não pode remover o próprio acesso de Administrador.');
       }
@@ -921,6 +971,7 @@ export async function handleMockRequest<T>(
       const target = mockUsers.get(decodeURIComponent(userStatusMatch[1]));
       if (!target) mockError(404, 'Usuário não encontrado.');
       const isActive = Boolean(body.isActive);
+      if (target.isRootAdministrator && !isActive) mockError(403, 'A conta do administrador raiz não pode ser desativada.');
       if (target.id === actor.id && !isActive) {
         mockError(409, 'Você não pode desativar sua própria conta de Administrador.');
       }
