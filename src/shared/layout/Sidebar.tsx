@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { BookOpen, GraduationCap, LogOut, Shield, X } from 'lucide-react';
+import { LogOut, X } from 'lucide-react';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import {
   getLoginRouteForRole,
@@ -80,49 +80,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
           })}
         </nav>
 
-        {role === 'Administrador' && (
-          <div className="mt-6 pt-4 border-t border-gray-100 space-y-1">
-            <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
-              Supervisão de Portais
-            </p>
-            <NavLink
-              to="/admin/inicio"
-              onClick={onClose}
-              className={({ isActive }) =>
-                `min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                  isActive ? 'bg-[#1E3A5F] text-white' : 'text-gray-600 hover:bg-gray-100'
-                }`
-              }
-            >
-              <Shield className="w-4 h-4" aria-hidden="true" />
-              <span>Portal Administrador</span>
-            </NavLink>
-            <NavLink
-              to="/professor/inicio"
-              onClick={onClose}
-              className={({ isActive }) =>
-                `min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                  isActive ? 'bg-[#C9EEB4] text-[#004D26]' : 'text-gray-600 hover:bg-gray-100'
-                }`
-              }
-            >
-              <BookOpen className="w-4 h-4" aria-hidden="true" />
-              <span>Visão Docente</span>
-            </NavLink>
-            <NavLink
-              to="/aluno/inicio"
-              onClick={onClose}
-              className={({ isActive }) =>
-                `min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                  isActive ? 'bg-[#C9EEB4] text-[#004D26]' : 'text-gray-600 hover:bg-gray-100'
-                }`
-              }
-            >
-              <GraduationCap className="w-4 h-4" aria-hidden="true" />
-              <span>Visão Discente</span>
-            </NavLink>
-          </div>
-        )}
       </div>
 
       <div className="pt-5 border-t border-gray-100 space-y-2">

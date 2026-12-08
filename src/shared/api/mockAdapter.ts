@@ -55,6 +55,8 @@ interface MockAttendance {
   email: string;
   matricula: string;
   status: 'presente' | 'ausente' | 'pendente';
+  registrationStatus: 'confirmado' | 'pendente';
+  checkInAt?: string | null;
   certificateIssued: boolean;
 }
 
@@ -242,6 +244,8 @@ const mockAttendances = new Map<string, MockAttendance>([
       email: 'maria.clara@aluno.ifce.edu.br',
       matricula: '202410450012',
       status: 'presente',
+      registrationStatus: 'confirmado',
+      checkInAt: '2026-10-20T09:12:00.000Z',
       certificateIssued: true,
     },
   ],
@@ -463,6 +467,7 @@ export async function handleMockRequest<T>(
       return {
         id: event.id,
         title: event.title,
+        organizerName: event.organizerName || 'Não informado',
         category: event.category,
         status: event.status,
         startDate: event.startDate,
@@ -579,6 +584,7 @@ export async function handleMockRequest<T>(
     const eventId = decodeURIComponent(eventQrMatch[1]);
     const ev = mockEvents.get(eventId);
     if (!ev) mockError(404, 'Evento não encontrado.');
+    if (ev.status === 'Cancelado' || ev.status === 'Encerrado') mockError(400, 'Não é possível disponibilizar QR Code para evento cancelado ou encerrado.');
     if (method === 'GET') {
       const qr = mockQrCodes.get(eventId);
       if (!qr) mockError(404, 'Nenhum QR Code ativo.');
@@ -708,22 +714,63 @@ export async function handleMockRequest<T>(
   }
 
   if (pathOnly === '/attendance/bulk' && method === 'POST') {
+    const event = mockEvents.get(String(body.eventId));
+    if (!event || event.status === 'Cancelado' || !event.endDate || Date.now() < Date.parse(event.endDate)) {
+      mockError(400, 'A aprovação das presenças estará disponível após o encerramento do evento.');
+    }
     for (const item of body.attendances || []) {
       const att = mockAttendances.get(item.id);
-      if (att) att.status = item.status;
+      if (att) {
+        att.status = item.status;
+        if (item.status === 'presente') att.checkInAt ||= new Date().toISOString();
+      }
     }
     return null as T;
   }
 
   if (pathOnly === '/attendance/check-in' && method === 'POST') {
     const qr = Array.from(mockQrCodes.values()).find((q) => q.token === body.token);
-    if (!qr) mockError(404, 'QR Code inválido.');
+    if (!qr || !qr.isActive || Date.now() >= Date.parse(qr.expiresAt)) mockError(404, 'QR Code inválido ou expirado.');
+    const event = mockEvents.get(qr.eventId);
+    const now = Date.now();
+    if (!event || event.status === 'Cancelado' || event.status === 'Encerrado') mockError(400, 'O check-in não está disponível para este evento.');
+    if (now < Date.parse(event.startDate)) mockError(400, 'O período de check-in deste evento ainda não começou.');
+    if (now >= Date.parse(event.endDate)) mockError(400, 'O período de check-in deste evento foi encerrado.');
+    const user = getMockCurrentUser();
+    if (!user || String(body.email).toLowerCase() !== user.email.toLowerCase() || String(body.name).toLowerCase() !== user.name.toLowerCase()) {
+      mockError(400, 'Os dados informados devem corresponder aos da conta autenticada.');
+    }
+    const registration = Array.from(mockRegistrations.values()).find((item) =>
+      item.eventId === qr.eventId && item.userId === user?.id && item.status === 'confirmado'
+    );
+    if (!user || !registration) mockError(403, 'Você não possui inscrição confirmada neste evento.');
+    let attendance = Array.from(mockAttendances.values()).find((item) => item.eventId === qr.eventId && item.userId === user.id);
+    const alreadyRegistered = Boolean(attendance?.checkInAt);
+    if (!attendance) {
+      attendance = {
+        id: registration.id,
+        eventId: qr.eventId,
+        userId: user.id,
+        name: user.name,
+        email: user.email,
+        matricula: user.matricula || '---',
+        status: 'pendente',
+        registrationStatus: 'confirmado',
+        checkInAt: null,
+        certificateIssued: false,
+      };
+      mockAttendances.set(attendance.id, attendance);
+    }
+    if (!alreadyRegistered) {
+      attendance.status = 'pendente';
+      attendance.checkInAt = new Date().toISOString();
+    }
     return {
       eventId: qr.eventId,
       eventTitle: qr.eventTitle,
-      status: 'presente',
-      checkedInAt: new Date().toISOString(),
-      alreadyRegistered: false,
+      status: attendance.status === 'presente' ? 'presente' : attendance.status === 'ausente' ? 'ausente' : 'aguardando_aprovacao',
+      checkedInAt: attendance.checkInAt || new Date().toISOString(),
+      alreadyRegistered,
     } as T;
   }
 

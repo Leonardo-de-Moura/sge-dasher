@@ -49,9 +49,13 @@ export const StudentCheckInPage: React.FC = () => {
       );
       setResult(res);
       toast.success(
-        res.alreadyRegistered
-          ? 'Sua presença já estava registrada neste evento!'
-          : 'Presença registrada com sucesso!'
+        res.status === 'presente'
+          ? 'Sua presença já está aprovada neste evento.'
+          : res.status === 'ausente'
+            ? 'Seu check-in foi registrado, mas a presença foi rejeitada pelo responsável.'
+          : res.alreadyRegistered
+            ? 'Seu check-in já está registrado e aguarda aprovação docente.'
+            : 'Check-in registrado. Sua presença aguarda aprovação docente após o evento.'
       );
     } catch (err: unknown) {
       const msg = (err as Error).message || 'Falha ao confirmar presença.';
@@ -117,13 +121,22 @@ export const StudentCheckInPage: React.FC = () => {
               <CheckCircle2 className="w-8 h-8" aria-hidden="true" />
             </div>
             <h2 className="text-xl font-bold text-gray-900">
-              {result.alreadyRegistered ? 'Presença já confirmada' : 'Check-in realizado!'}
+              {result.status === 'presente'
+                ? 'Presença aprovada'
+                : result.status === 'ausente' ? 'Presença rejeitada' : 'Check-in realizado'}
             </h2>
             <p className="text-sm text-gray-600">
               Evento: <strong>{result.eventTitle}</strong>
             </p>
-            <Button variant="primary" onClick={() => navigate('/aluno/certificados')}>
-              Ver meus certificados
+            <p className="text-sm text-gray-600">
+              {result.status === 'presente'
+                ? 'Sua presença foi aprovada pelo responsável pelo evento.'
+                : result.status === 'ausente'
+                  ? 'O responsável pelo evento rejeitou esta presença. Entre em contato com o professor se houver um engano.'
+                  : 'Seu check-in foi registrado durante o evento. O certificado ficará disponível após a aprovação docente.'}
+            </p>
+            <Button variant="primary" onClick={() => navigate('/aluno/inicio')}>
+              Voltar ao início
             </Button>
           </Card>
         ) : (

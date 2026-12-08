@@ -3,10 +3,8 @@ import { Link } from 'react-router-dom';
 import {
   Award,
   BarChart3,
-  BookOpen,
   Calendar,
   CheckCircle2,
-  GraduationCap,
   ScrollText,
   Users,
 } from 'lucide-react';
@@ -21,7 +19,7 @@ import { RoleDistributionChart } from '../components/RoleDistributionChart';
 import { useAdminDashboard } from '../hooks/useAdminDashboard';
 
 export const AdminDashboardPage: React.FC = () => {
-  const { metrics, recentAudit, capacityDiscrepancies, isLoading, error, reload } = useAdminDashboard();
+  const { metrics, recentAudit, isLoading, error, reload } = useAdminDashboard();
 
   return (
     <DashboardLayout
@@ -80,31 +78,9 @@ export const AdminDashboardPage: React.FC = () => {
               />
             </section>
 
-            <Card className="space-y-3" aria-label="Auditoria de vagas">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-bold text-gray-900">Auditoria de vagas</h2>
-                  <p className="text-xs text-gray-500">Comparação somente leitura entre o contador e as inscrições confirmadas.</p>
-                </div>
-                <Badge variant={capacityDiscrepancies.length === 0 ? 'success' : 'warning'}>
-                  {capacityDiscrepancies.length} divergência(s)
-                </Badge>
-              </div>
-              {capacityDiscrepancies.length === 0 ? (
-                <p className="text-sm text-gray-600">Nenhuma divergência encontrada.</p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead><tr className="border-b border-gray-200 text-gray-500"><th className="py-2 pr-3">Evento</th><th className="py-2 pr-3">Situação</th><th className="py-2 pr-3">Contador</th><th className="py-2 pr-3">Calculado</th><th className="py-2">Diferença</th></tr></thead>
-                    <tbody>{capacityDiscrepancies.map((item) => <tr key={item.eventId} className="border-b border-gray-100"><td className="py-2 pr-3 font-semibold">{item.eventTitle}</td><td className="py-2 pr-3">{item.eventStatus}</td><td className="py-2 pr-3">{item.storedOccupiedSlots} / {item.totalSlots}</td><td className="py-2 pr-3">{item.calculatedOccupiedSlots}</td><td className="py-2">{item.difference > 0 ? '+' : ''}{item.difference}</td></tr>)}</tbody>
-                  </table>
-                </div>
-              )}
-            </Card>
-
             <section
-              aria-label="Acesso rápido e supervisão de portais"
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+              aria-label="Acesso rápido administrativo"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
             >
               <Link
                 to="/admin/usuarios"
@@ -136,28 +112,6 @@ export const AdminDashboardPage: React.FC = () => {
                 <div>
                   <p className="text-sm font-bold text-gray-900">Desempenho institucional</p>
                   <p className="text-[11px] text-gray-500">Indicadores e filtros globais</p>
-                </div>
-              </Link>
-
-              <Link
-                to="/professor/inicio"
-                className="min-h-[56px] bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-3 hover:border-[#006A38] transition-colors text-left"
-              >
-                <BookOpen className="w-5 h-5 text-[#006A38] flex-shrink-0" aria-hidden="true" />
-                <div>
-                  <p className="text-sm font-bold text-gray-900">Supervisionar Docente</p>
-                  <p className="text-[11px] text-gray-500">Entrar na visão de professor</p>
-                </div>
-              </Link>
-
-              <Link
-                to="/aluno/inicio"
-                className="min-h-[56px] bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-3 hover:border-[#006A38] transition-colors text-left"
-              >
-                <GraduationCap className="w-5 h-5 text-[#006A38] flex-shrink-0" aria-hidden="true" />
-                <div>
-                  <p className="text-sm font-bold text-gray-900">Supervisionar Discente</p>
-                  <p className="text-[11px] text-gray-500">Entrar na visão de aluno</p>
                 </div>
               </Link>
             </section>

@@ -80,6 +80,7 @@ export interface PerformanceDashboardFilter {
 export interface EventPerformance {
   id: string;
   title: string;
+  organizerName: string;
   category: string;
   status: EventItem['status'];
   startDate: string;

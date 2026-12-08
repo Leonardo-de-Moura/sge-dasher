@@ -2,7 +2,7 @@ import { Card } from '../../../shared/ui/Card';
 import { CardSkeleton } from '../../../shared/ui/Skeleton';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, Save, Search, X } from 'lucide-react';
+import { Check, Search, X } from 'lucide-react';
 import { DashboardLayout } from '../../../shared/layout/DashboardLayout';
 import { Badge } from '../../../shared/ui/Badge';
 import { Button } from '../../../shared/ui/Button';
@@ -25,6 +25,12 @@ export const AttendancePage: React.FC = () => {
   const [selectedEventId, setSelectedEventId] = useState<string>(searchParams.get('eventId') || '');
   const [searchTerm, setSearchTerm] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [currentTime, setCurrentTime] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setCurrentTime(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (!selectedEventId && events.length > 0) {
@@ -33,6 +39,11 @@ export const AttendancePage: React.FC = () => {
   }, [events, selectedEventId]);
 
   const { attendances, setAttendances, isLoading, error, reload } = useAttendance(selectedEventId);
+  const selectedEvent = events.find((event) => event.id === selectedEventId);
+  const eventEndTime = selectedEvent?.rawEndDate || selectedEvent?.endDate;
+  const canDecidePresence = Boolean(
+    selectedEvent && selectedEvent.status !== 'Cancelado' && eventEndTime && currentTime >= Date.parse(eventEndTime)
+  );
 
   const filteredList = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -45,19 +56,39 @@ export const AttendancePage: React.FC = () => {
     );
   }, [attendances, searchTerm]);
 
-  const handleToggleStatus = (id: string, status: ParticipantAttendance['status']) => {
-    setAttendances((prev) => prev.map((item) => (item.id === id ? { ...item, status } : item)));
+  const handleUpdateOne = async (id: string, status: ParticipantAttendance['status']) => {
+    if (!canDecidePresence || isSaving) return;
+    try {
+      setIsSaving(true);
+      const updated = await attendanceService.updateAttendance(id, status);
+      setAttendances((prev) => prev.map((item) => (item.id === id ? updated : item)));
+      toast.success(status === 'presente' ? 'Presença aprovada.' : 'Presença rejeitada ou marcada como ausente.');
+    } catch (err: unknown) {
+      toast.error((err as Error).message || 'Não foi possível atualizar esta presença.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleSaveAll = async () => {
+  const handleBulkDecision = async (status: 'presente' | 'ausente') => {
     if (!selectedEventId) return;
+    if (!canDecidePresence) {
+      toast.error('A aprovação das presenças estará disponível após o encerramento do evento.');
+      return;
+    }
+    const waiting = attendances.filter((item) => item.status === 'pendente' && item.checkInAt);
+    if (waiting.length === 0) {
+      toast.error('Não há check-ins aguardando decisão neste evento.');
+      return;
+    }
     try {
       setIsSaving(true);
       await attendanceService.bulkUpdateAttendance(
         selectedEventId,
-        attendances.map((a) => ({ id: a.id, status: a.status }))
+        waiting.map((item) => ({ id: item.id, status }))
       );
-      toast.success('Lista de presença salva com sucesso!');
+      toast.success(status === 'presente' ? 'Check-ins pendentes aprovados.' : 'Check-ins pendentes rejeitados.');
+      await reload();
     } catch (err: unknown) {
       toast.error((err as Error).message || 'Erro ao salvar presenças.');
     } finally {
@@ -87,19 +118,22 @@ export const AttendancePage: React.FC = () => {
     {
       key: 'status',
       header: 'Presença',
-      render: (item) => (
-        <Badge
-          variant={
-            item.status === 'presente'
-              ? 'success'
-              : item.status === 'ausente'
-              ? 'danger'
-              : 'warning'
-          }
-        >
-          {item.status.toUpperCase()}
-        </Badge>
-      ),
+      render: (item) => {
+        const awaitingApproval = item.status === 'pendente' && Boolean(item.checkInAt);
+        const label = item.status === 'presente'
+          ? 'Presença aprovada'
+          : item.status === 'ausente'
+            ? item.checkInAt ? 'Presença rejeitada' : 'Ausente'
+            : awaitingApproval ? 'Aguardando aprovação' : 'Sem presença registrada';
+        return (
+          <div className="space-y-1">
+            <Badge variant={item.status === 'presente' ? 'success' : item.status === 'ausente' ? 'danger' : 'warning'}>
+              {label}
+            </Badge>
+            {item.checkInAt && <p className="text-[11px] text-gray-500">Check-in: {new Date(item.checkInAt).toLocaleString('pt-BR')}</p>}
+          </div>
+        );
+      },
     },
     {
       key: 'actions',
@@ -109,7 +143,8 @@ export const AttendancePage: React.FC = () => {
         <div className="inline-flex items-center gap-2">
           <button
             type="button"
-            onClick={() => handleToggleStatus(item.id, 'presente')}
+            onClick={() => void handleUpdateOne(item.id, 'presente')}
+            disabled={!canDecidePresence || isSaving}
             aria-label={`Marcar presença para ${item.name}`}
             aria-pressed={item.status === 'presente'}
             className={`min-w-[44px] min-h-[44px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer ${
@@ -119,11 +154,12 @@ export const AttendancePage: React.FC = () => {
             }`}
           >
             <Check className="w-4 h-4" aria-hidden="true" />
-            <span>Presente</span>
+            <span>Aprovar</span>
           </button>
           <button
             type="button"
-            onClick={() => handleToggleStatus(item.id, 'ausente')}
+            onClick={() => void handleUpdateOne(item.id, 'ausente')}
+            disabled={!canDecidePresence || isSaving}
             aria-label={`Marcar ausência para ${item.name}`}
             aria-pressed={item.status === 'ausente'}
             className={`min-w-[44px] min-h-[44px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer ${
@@ -133,7 +169,7 @@ export const AttendancePage: React.FC = () => {
             }`}
           >
             <X className="w-4 h-4" aria-hidden="true" />
-            <span>Ausente</span>
+            <span>Rejeitar / ausente</span>
           </button>
         </div>
       ),
@@ -143,7 +179,7 @@ export const AttendancePage: React.FC = () => {
   return (
     <DashboardLayout
       title="Controle de Presenças"
-      subtitle="Registre a frequência dos participantes inscritos por evento"
+      subtitle="Revise check-ins e aprove ou rejeite presenças após o encerramento"
     >
       <div className="space-y-6">
         <div className="bg-white rounded-3xl border border-gray-200 p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -169,19 +205,37 @@ export const AttendancePage: React.FC = () => {
               leftIcon={<Search className="w-4 h-4" />}
             />
           </div>
-          <div className="md:col-span-3 flex justify-end">
+          <div className="md:col-span-3 flex flex-col sm:flex-row md:flex-col xl:flex-row gap-2">
             <Button
               variant="primary"
               fullWidth
-              disabled={attendances.length === 0}
+              disabled={!canDecidePresence || isSaving || !attendances.some((item) => item.status === 'pendente' && item.checkInAt)}
               isLoading={isSaving}
-              leftIcon={<Save className="w-4 h-4" />}
-              onClick={handleSaveAll}
+              leftIcon={<Check className="w-4 h-4" />}
+              onClick={() => void handleBulkDecision('presente')}
             >
-              Salvar presenças
+              Aprovar check-ins
+            </Button>
+            <Button
+              variant="outline"
+              fullWidth
+              disabled={!canDecidePresence || isSaving || !attendances.some((item) => item.status === 'pendente' && item.checkInAt)}
+              isLoading={isSaving}
+              leftIcon={<X className="w-4 h-4" />}
+              onClick={() => void handleBulkDecision('ausente')}
+            >
+              Rejeitar check-ins
             </Button>
           </div>
         </div>
+
+        {selectedEventId && !loadingEvents && (
+          <div className={`rounded-2xl border p-4 text-sm ${canDecidePresence ? 'border-green-200 bg-green-50 text-green-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+            {canDecidePresence
+              ? 'O evento terminou. Check-ins por QR Code aguardam sua aprovação; somente presenças aprovadas liberam certificados.'
+              : 'O QR Code registra presença durante o evento. A aprovação e a rejeição docente ficam disponíveis somente depois do encerramento.'}
+          </div>
+        )}
 
         {selectedEventId && !loadingEvents && (
           <Card padding="sm" className="flex items-center justify-between gap-4">

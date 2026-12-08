@@ -29,6 +29,7 @@ export interface ParticipantAttendance {
   matricula: string;
   status: 'presente' | 'ausente' | 'pendente';
   registrationStatus: 'confirmado' | 'pendente';
+  checkInAt?: string | null;
   avatarUrl?: string;
   certificateIssued?: boolean;
 }
@@ -36,7 +37,7 @@ export interface ParticipantAttendance {
 export interface CheckInResult {
   eventId: string;
   eventTitle: string;
-  status: string;
+  status: 'presente' | 'ausente' | 'aguardando_aprovacao';
   checkedInAt: string;
   alreadyRegistered: boolean;
 }

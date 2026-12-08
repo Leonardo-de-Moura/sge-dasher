@@ -242,7 +242,7 @@ export const CreateEventPage: React.FC = () => {
     try {
       if (isEditMode && id) {
         await eventsService.updateEvent(id, payload);
-        toast.success('Evento atualizado com sucesso!');
+        toast.success('Edição salva. Participantes confirmados podem receber e-mail quando informações relevantes forem alteradas.');
       } else {
         await eventsService.createEvent(payload);
         toast.success('Evento criado e publicado com sucesso!');
